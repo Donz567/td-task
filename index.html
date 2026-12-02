@@ -549,7 +549,7 @@ a{color:var(--accent)}
         <div class="row justify-content-center g-4 text-center mt-4">
           <div class="col-md-3"><div class="feature-icon-box"><i class="bi bi-graph-up-arrow"></i></div><h6 class="fw-bold">Analytics Dashboard</h6><p class="small text-muted">Completion, cancellation and rework rates at a glance.</p></div>
           <div class="col-md-3"><div class="feature-icon-box"><i class="bi bi-arrow-repeat"></i></div><h6 class="fw-bold">Real-time Sync</h6><p class="small text-muted">Tasks update automatically every 30 seconds.</p></div>
-          <div class="col-md-3"><div class="feature-icon-box"><i class="bi bi-file-earmark-spreadsheet"></i></div><h6 class="fw-bold">Daily Logs</h6><p class="small text-muted">Generate and export CSV reports with one click.</p></div>
+          <div class="col-md-3"><div class="feature-icon-box"><i class="bi bi-file-earmark-spreadsheet"></i></div><h6 class="fw-bold">Daily Logs</h6><p class="small text-muted">Syncs live to Google Sheets and exports CSV reports.</p></div>
           <div class="col-md-3"><div class="feature-icon-box"><i class="bi bi-magic"></i></div><h6 class="fw-bold">Smart Templates</h6><p class="small text-muted">Copy standardized task templates instantly.</p></div>
         </div>
         <hr class="my-5 opacity-25">
@@ -587,6 +587,9 @@ const SHEET_URL = atob("aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vc3ByZWFkc2hlZXRzL2QvMWw2
 
 // ⚠️ CHANGE THESE TO YOUR EXACT SHEET TAB NAMES ⚠️
 const TABS_TO_FETCH = ["Sheet1", "Sheet2"];
+
+// Daily Logs Real-Time Google Sheet Sync Endpoint
+const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx81aIBRLTm5zIKj4qv_lwrue5TOLAzAm1ft6pVWZCB2gLGrjtZbL1NKyXKvL9IwEsI/exec";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -644,10 +647,14 @@ const isRework = t => REWORK_RE.test(`${t["Task Name"]} ${t["Task Type"]} ${t["L
 const myTasks = () => tasks.filter(t => t["Assignees"] === currentAgent());
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
+function localDateStr(d = new Date()) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 function parseSheetDate(value) {
     if (!value || value === "N/A") return null;
     if (typeof value === 'string') {
-        const match = value.match(/Date\((\d+),(\d+),(\d+)\)/);
+        const match = value.match(/Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)/);
         if (match) return new Date(parseInt(match[1]), parseInt(match[2]), parseInt(match[3]));
     }
     const parsedStrDate = new Date(value);
@@ -670,7 +677,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.querySelectorAll('[data-view]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); showView(a.dataset.view); }));
     $("navLogs").addEventListener("click", () => { showLogs(); bootstrap.Modal.getOrCreateInstance($("logsModal")).show(); closeSidebar(); });
-    // Sidebar open/close (remembered on desktop)
     if (localStorage.getItem("exclusiveTM_sbCollapsed") === "1") document.body.classList.add("sb-collapsed");
     $("menuToggle").addEventListener("click", () => {
         if (window.innerWidth >= 992) {
@@ -681,13 +687,24 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
     $("logoutBtn").addEventListener("click", logout);
-    $("refreshBtn").addEventListener("click", () => { fetchTasks().then(() => { refreshViews(); showBanner("Data refreshed", "info"); }); });
+    $("refreshBtn").addEventListener("click", () => {
+        fetchTasks().then(() => {
+            refreshViews();
+            syncLogsToCloud();
+            showBanner("Data refreshed", "info");
+        });
+    });
     $("searchBar").addEventListener("input", () => { currentPage = 1; filterTasks(); });
     $("sortSelect").addEventListener("change", e => { currentSort = e.target.value; currentPage = 1; filterTasks(); });
     $("dashRange").addEventListener("change", renderDashboard);
     $("generateLogBtn").addEventListener("click", generateWorkLog);
 
-    setInterval(() => { fetchTasks().then(refreshViews); }, 30000);
+    setInterval(() => {
+        fetchTasks().then(() => {
+            refreshViews();
+            syncLogsToCloud(); // Automatically updates Google Sheet rows every 30 seconds
+        });
+    }, 30000);
 });
 
 function closeSidebar() { $("sidebar").classList.remove("open"); }
@@ -753,7 +770,6 @@ function updateNavCount() {
 const VIEW_TITLES = { dashboard:'Dashboard', tasks:'My Tasks', detail:'Task Details', imgproc:'HD Image Processor', payroll:'Payroll Calculator', drivesync:'DriveSync Pro', about:'About' };
 function showView(name) {
     currentView = name;
-    // remember the last menu (a task's detail page counts as "tasks")
     try { localStorage.setItem("exclusiveTM_lastView", name === 'detail' ? 'tasks' : name); } catch (e) {}
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     $("view-" + name).classList.add('active');
@@ -780,12 +796,36 @@ function initDarkMode() {
     btn.addEventListener("click", () => applyTheme(document.documentElement.getAttribute('data-bs-theme') !== 'dark'));
 }
 
+/* ============ CLOUD SYNC (GOOGLE SHEETS) ============ */
+function syncLogsToCloud() {
+    const agent = currentAgent() || "Unknown";
+    const agentLower = agent.toLowerCase().trim();
+
+    // SECURITY CHECK: Allow Don and Joshua (Case-insensitive)
+    if (agentLower.indexOf("don") === -1 && agentLower.indexOf("joshua") === -1) {
+        console.log("Cloud sync ignored for agent:", agent);
+        return;
+    }
+
+    const logs = syncLogsWithLiveTasks();
+    if (!logs || logs.length === 0) return;
+
+    fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ agent: agent, logs: logs }),
+        headers: { "Content-Type": "text/plain;charset=utf-8" }
+    })
+    .then(res => res.text())
+    .then(txt => console.log("Cloud sync:", txt))
+    .catch(err => console.log("Cloud sync delayed...", err));
+}
+
 /* ============ AMAZON NOTIFS ============ */
 const AMZ_BRANDS = ["Bumbleride", "SafetyShirtz", "Superga"];
 const AMZ_TASK = "Amazon Notif";
 
 function checkAmzNotifState() {
-    const dateStr = new Date().toISOString().split("T")[0];
+    const dateStr = localDateStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
     const allExist = AMZ_BRANDS.every(brand => logs.some(l => l.date === dateStr && l.task === AMZ_TASK && l.brand === brand));
     const btn = $("amzNotifToggleBtn");
@@ -796,7 +836,7 @@ function checkAmzNotifState() {
 
 function toggleAmazonNotifs() {
     const isCurrentlyOn = $("amzNotifToggleBtn").dataset.state === "on";
-    const dateStr = new Date().toISOString().split("T")[0];
+    const dateStr = localDateStr();
     let logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
 
     if (!isCurrentlyOn) {
@@ -817,6 +857,7 @@ function toggleAmazonNotifs() {
     }
     localStorage.setItem("exclusiveTM_taskLogs", JSON.stringify(logs));
     checkAmzNotifState();
+    syncLogsToCloud();
     if (currentView === 'dashboard') renderDashboard();
 }
 
@@ -856,7 +897,7 @@ function notifyDailyOngoingTasks() {
 function notifyUrgentUnworkedTasks() {
     const me = currentAgent();
     if (!me) return;
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = localDateStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
 
     const urgentUnworked = tasks.filter(t => {
@@ -900,7 +941,12 @@ async function fetchTasks() {
                     const rawName = col && col.label ? col.label : `Col${j}`;
                     const colName = rawName.trim();
                     let cellValue = "";
-                    if (row.c && row.c[j]) cellValue = row.c[j].f ? row.c[j].f : row.c[j].v;
+                    if (row.c && row.c[j]) {
+                        const rawV = row.c[j].v;
+                        cellValue = (typeof rawV === 'string' && rawV.startsWith('Date('))
+                            ? rawV
+                            : (row.c[j].f ? row.c[j].f : rawV);
+                    }
                     obj[colName] = cellValue;
                     obj[`_safe_${colName.toLowerCase().replace(/[^a-z0-9]/g, '')}`] = cellValue;
                 });
@@ -995,7 +1041,6 @@ function renderDashboard() {
     const pct = n => total ? (n / total * 100) : 0;
     const fmtPct = n => (total ? pct(n).toFixed(1) : '0.0') + '%';
 
-    // average turnaround
     const spans = data.filter(t => statusGroup(t["Status"]) === 'done' && t._dateParsed && t._completedDateParsed)
         .map(t => (t._completedDateParsed - t._dateParsed) / 864e5).filter(d => d >= 0);
     const avgTurn = spans.length ? (spans.reduce((a, b) => a + b, 0) / spans.length) : null;
@@ -1018,7 +1063,6 @@ function renderDashboard() {
     }
     const cSuccess = cssVar('--success'), cAccent = cssVar('--accent'), cWarn = '#f79009', cDanger = cssVar('--danger'), cNeutral = '#98a2b3';
 
-    // Trend
     const days = range === 'all' ? 30 : Number(range);
     const labels = [], created = {}, completed = {};
     for (let i = days - 1; i >= 0; i--) {
@@ -1041,7 +1085,6 @@ function renderDashboard() {
             scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } }, y: { beginAtZero: true, grid: { color: grid }, ticks: { precision: 0 } } } }
     });
 
-    // Status doughnut
     mkChart('chartStatus', {
         type: 'doughnut',
         data: { labels: ['Completed', 'In Progress', 'Waiting', 'Not Started', 'Cancelled'],
@@ -1049,7 +1092,6 @@ function renderDashboard() {
         options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } } }
     });
 
-    // Brand
     const brandMap = {};
     data.forEach(t => {
         const b = t["Folder Name"];
@@ -1068,7 +1110,6 @@ function renderDashboard() {
             scales: { x: { stacked: true, beginAtZero: true, grid: { color: grid }, ticks: { precision: 0 } }, y: { stacked: true, grid: { display: false } } } }
     });
 
-    // Priority (open tasks)
     const openTasks = data.filter(t => !['done', 'cancelled'].includes(statusGroup(t["Status"])));
     const pc = { urgent: 0, high: 0, normal: 0, low: 0 };
     openTasks.forEach(t => pc[priorityInfo(t["Priority"]).key]++);
@@ -1079,8 +1120,7 @@ function renderDashboard() {
             scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: grid }, ticks: { precision: 0 } } } }
     });
 
-    // Needs attention (all open urgent/high regardless of range)
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = localDateStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
     const isLogged = t => logs.some(l => l.date === todayStr && l.task === t["Task Name"] && l.folder === (t["Folder Name"] || "").toLowerCase());
     attentionTasks = all.filter(t => !['done', 'cancelled'].includes(statusGroup(t["Status"])) && ['urgent', 'high'].includes(priorityInfo(t["Priority"]).key))
@@ -1098,7 +1138,6 @@ function renderDashboard() {
         }).join('');
     $("attentionList").querySelectorAll('.attn-row').forEach(r => r.addEventListener('click', () => showDetail(attentionTasks[+r.dataset.idx])));
 
-    // Today
     const loggedToday = logs.filter(l => l.date === todayStr && l.task !== AMZ_TASK).length;
     const urgentOpen = all.filter(t => !['done', 'cancelled'].includes(statusGroup(t["Status"])) && priorityInfo(t["Priority"]).key === 'urgent').length;
     const ongoingNow = all.filter(t => statusGroup(t["Status"]) === 'active').length;
@@ -1169,7 +1208,7 @@ function renderTasks(taskArray) {
     const totalPages = Math.ceil(taskArray.length / tasksPerPage);
     if (currentPage > totalPages) currentPage = totalPages;
     const start = (currentPage - 1) * tasksPerPage;
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = localDateStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
 
     taskArray.slice(start, start + tasksPerPage).forEach(t => {
@@ -1402,12 +1441,13 @@ function updateLogNote(index, value) {
     if (!logs[index]) return;
     logs[index].notes = value;
     localStorage.setItem("exclusiveTM_taskLogs", JSON.stringify(logs));
+    syncLogsToCloud();
 }
 function toggleLog(toggleEl) {
     const taskTitle = $("detailTitle")?.textContent?.trim() || "Unknown Task";
     const folderName = $("detailFolder")?.textContent?.trim() || "Unknown Folder";
     const task = tasks.find(t => t["Task Name"] === taskTitle && (t["Folder Name"] || "").toLowerCase() === folderName.toLowerCase());
-    const dateStr = new Date().toISOString().split("T")[0];
+    const dateStr = localDateStr();
     let logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
 
     if (toggleEl.checked) {
@@ -1437,23 +1477,27 @@ function toggleLog(toggleEl) {
         showBanner(`Removed "${taskTitle}"`, "secondary");
     }
     checkLogToggle();
+    syncLogsToCloud();
 }
 function checkLogToggle() {
     const toggle = $("logToggle");
     if (!toggle) return;
     const taskTitle = $("detailTitle")?.textContent?.trim() || "";
     const folderName = $("detailFolder")?.textContent?.trim() || "";
-    const dateStr = new Date().toISOString().split("T")[0];
+    const dateStr = localDateStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
     toggle.checked = logs.some(l => l.date === dateStr && l.task === taskTitle && l.folder === folderName);
     $("workingLabel").classList.toggle("on", toggle.checked);
 }
 
 (function cleanOldLogs() {
-    if (new Date().getHours() >= 13) {
-        let logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
-        const todayStr = new Date().toISOString().split("T")[0];
-        localStorage.setItem("exclusiveTM_taskLogs", JSON.stringify(logs.filter(l => l.date === todayStr)));
+    const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
+    if (logs.length === 0) return;
+
+    const todayStr = localDateStr();
+    if (logs[0].date !== todayStr) {
+        localStorage.removeItem("exclusiveTM_taskLogs");
+        console.log("A new day has started. Local logs cleared.");
     }
 })();
 
@@ -1693,7 +1737,6 @@ createApp({
         });
 
         const currentMonthHolidays = computed(() => holidays.value.filter(h => {
-            // parse the string directly to avoid timezone shifts
             const y = Number(h.date.slice(0, 4)), m = Number(h.date.slice(5, 7)) - 1;
             return m === calendarDate.value.getMonth() && y === calendarDate.value.getFullYear();
         }).map(h => ({ ...h, dateDisplay: Number(h.date.slice(8, 10)) })));
