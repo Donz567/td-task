@@ -1886,5 +1886,137 @@ async function ds_startBulkDownload() {
     btn.innerHTML = `<i class="bi bi-cloud-download me-1"></i> Initialize Batch Download`;
 }
 </script>
+<!-- ============ WEEKLY TASK REPORT (by Start Date) ============
+     Paste this whole block just ABOVE the closing </body> tag,
+     AFTER your existing main <script>.
+================================================================ -->
+<script>
+(function () {
+    const SBS_RE = /\bsbs\b/i;
+    const START_COLUMNS = ["StartDate", "DateStarted", "Start", "Started"];
+    let shown = [[], [], [], []];
+    let lastHtml = "";
+
+    // ---------- Panel ----------
+    const panel = document.createElement("div");
+    panel.className = "panel mt-3";
+    panel.innerHTML = `
+        <div class="panel-head flex-wrap">
+            <div>
+                <h6 class="panel-title">Weekly Task Report</h6>
+                <div class="panel-sub">Your tasks grouped by Start Date (cancelled tasks excluded)</div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <label class="form-check m-0 small">
+                    <input type="checkbox" class="form-check-input" id="wkHideSbs"> Hide SBS tasks
+                </label>
+                <input type="month" class="form-control w-auto" id="wkMonth">
+                <button class="btn btn-sm btn-outline-success" id="wkExport"><i class="bi bi-download"></i> CSV</button>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div class="small text-muted mb-3" id="wkSummary"></div>
+            <div class="row g-3" id="wkGrid"></div>
+        </div>`;
+    $("view-dashboard").appendChild(panel);
+
+    const monthInput = $("wkMonth");
+    monthInput.value = localDateStr().slice(0, 7);
+
+    // ---------- Data ----------
+    const startDate = t => parseSheetDate(t._safeGet(START_COLUMNS));
+    const isSbs = t => SBS_RE.test(`${t["Task Name"]} ${t["List Name"]} ${t["Task Type"]} ${t["Tags"]}`);
+
+    function weekRanges() {
+        const [y, m] = monthInput.value.split("-").map(Number);
+        const last = new Date(y, m, 0).getDate();
+        const mon = new Date(y, m - 1, 1).toLocaleString("en-US", { month: "short" });
+        return [[1, 7], [8, 14], [15, 21], [22, last]].map(([a, b]) => ({ from: a, to: b, label: `${mon} ${a}–${b}` }));
+    }
+
+    function renderWeekly() {
+        if (!currentAgent()) return;
+        if (!monthInput.value) monthInput.value = localDateStr().slice(0, 7);
+
+        let mine = myTasks().filter(t => statusGroup(t["Status"]) !== "cancelled");
+        if ($("wkHideSbs").checked) mine = mine.filter(t => !isSbs(t));
+
+        const ranges = weekRanges();
+        shown = ranges.map(() => []);
+        let noStart = 0;
+
+        mine.forEach(t => {
+            const d = startDate(t);
+            if (!d) { noStart++; return; }
+            if (formatDate(d).slice(0, 7) !== monthInput.value) return;
+            const day = d.getDate();
+            shown[ranges.findIndex(r => day >= r.from && day <= r.to)].push(t);
+        });
+        shown.forEach(list => list.sort((a, b) => startDate(a) - startDate(b)));
+
+        const all = shown.flat();
+        const done = all.filter(t => statusGroup(t["Status"]) === "done").length;
+        $("wkSummary").textContent = `${all.length} task(s) this month · ${done} completed` +
+            (noStart ? ` · ${noStart} task(s) in any month have no Start Date and are not listed` : "");
+
+        const html = ranges.map((r, w) => {
+            const list = shown[w];
+            const completed = list.filter(t => statusGroup(t["Status"]) === "done").length;
+            const rows = list.map((t, i) => `
+                <div class="attn-row" data-week="${w}" data-idx="${i}">
+                    <div style="min-width:0;flex:1">
+                        <div class="attn-title" title="${esc(t["Task Name"])}">${esc(t["Task Name"])}</div>
+                        <div class="attn-meta">${esc(t["Folder Name"])} · ${formatDate(startDate(t))}</div>
+                        <span class="pill dot tone-${statusTone(t["Status"])}">${esc(toProperCase(t["Status"]))}</span>
+                    </div>
+                </div>`).join("");
+            return `
+                <div class="col-md-6 col-xl-3">
+                    <div class="border rounded-3 p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <b>${r.label}</b><span class="pill tone-primary">${list.length}</span>
+                        </div>
+                        <div class="attn-meta mb-2">${completed} completed</div>
+                        <div style="max-height:320px;overflow-y:auto">${rows || '<div class="text-muted small py-3 text-center">No tasks</div>'}</div>
+                    </div>
+                </div>`;
+        }).join("");
+
+        // Only redraw when something changed, so the 30s refresh keeps your scroll position
+        if (html !== lastHtml) { $("wkGrid").innerHTML = html; lastHtml = html; }
+    }
+
+    // ---------- Events ----------
+    $("wkGrid").addEventListener("click", e => {
+        const row = e.target.closest(".attn-row");
+        if (row) showDetail(shown[+row.dataset.week][+row.dataset.idx]);
+    });
+    monthInput.addEventListener("change", renderWeekly);
+    $("wkHideSbs").addEventListener("change", renderWeekly);
+
+    $("wkExport").addEventListener("click", () => {
+        renderWeekly();
+        if (!shown.flat().length) { showBanner("No tasks to export for this month.", "warning"); return; }
+        const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const ranges = weekRanges();
+        const rows = [["Week", "Start Date", "Brand", "Task", "List", "Status", "ClickUp Link"].map(q).join(",")];
+        shown.forEach((list, w) => list.forEach(t => rows.push([
+            ranges[w].label, formatDate(startDate(t)), t["Folder Name"], t["Task Name"],
+            t["List Name"], t["Status"], t["Click Up Link"]
+        ].map(q).join(","))));
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8" }));
+        a.download = `WeeklyReport_${monthInput.value}.csv`;
+        document.body.appendChild(a); a.click(); a.remove();
+    });
+
+    // ---------- Hook into the existing dashboard ----------
+    const originalRender = renderDashboard;
+    renderDashboard = function () {
+        originalRender();
+        renderWeekly();
+    };
+})();
+</script>
 </body>
 </html>
