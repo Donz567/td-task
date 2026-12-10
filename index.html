@@ -651,6 +651,13 @@ function localDateStr(d = new Date()) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+// Shift-aware "today": before 5 AM still counts as the previous day (matches getShiftDate)
+function logDateStr() {
+    const d = new Date();
+    if (d.getHours() < 5) d.setDate(d.getDate() - 1);
+    return localDateStr(d);
+}
+
 function parseSheetDate(value) {
     if (!value || value === "N/A") return null;
     if (typeof value === 'string') {
@@ -825,7 +832,7 @@ const AMZ_BRANDS = ["Bumbleride", "SafetyShirtz", "Superga"];
 const AMZ_TASK = "Amazon Notif";
 
 function checkAmzNotifState() {
-    const dateStr = localDateStr();
+    const dateStr = logDateStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
     const allExist = AMZ_BRANDS.every(brand => logs.some(l => l.date === dateStr && l.task === AMZ_TASK && l.brand === brand));
     const btn = $("amzNotifToggleBtn");
@@ -836,7 +843,7 @@ function checkAmzNotifState() {
 
 function toggleAmazonNotifs() {
     const isCurrentlyOn = $("amzNotifToggleBtn").dataset.state === "on";
-    const dateStr = localDateStr();
+    const dateStr = logDateStr();
     let logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
 
     if (!isCurrentlyOn) {
@@ -897,7 +904,7 @@ function notifyDailyOngoingTasks() {
 function notifyUrgentUnworkedTasks() {
     const me = currentAgent();
     if (!me) return;
-    const todayStr = localDateStr();
+    const todayStr = logDateStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
 
     const urgentUnworked = tasks.filter(t => {
@@ -1120,7 +1127,7 @@ function renderDashboard() {
             scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: grid }, ticks: { precision: 0 } } } }
     });
 
-    const todayStr = localDateStr();
+    const todayStr = logDateStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
     const isLogged = t => logs.some(l => l.date === todayStr && l.task === t["Task Name"] && l.folder === (t["Folder Name"] || "").toLowerCase());
     attentionTasks = all.filter(t => !['done', 'cancelled'].includes(statusGroup(t["Status"])) && ['urgent', 'high'].includes(priorityInfo(t["Priority"]).key))
@@ -1208,7 +1215,7 @@ function renderTasks(taskArray) {
     const totalPages = Math.ceil(taskArray.length / tasksPerPage);
     if (currentPage > totalPages) currentPage = totalPages;
     const start = (currentPage - 1) * tasksPerPage;
-    const todayStr = localDateStr();
+    const todayStr = logDateStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
 
     taskArray.slice(start, start + tasksPerPage).forEach(t => {
@@ -1447,7 +1454,7 @@ function toggleLog(toggleEl) {
     const taskTitle = $("detailTitle")?.textContent?.trim() || "Unknown Task";
     const folderName = $("detailFolder")?.textContent?.trim() || "Unknown Folder";
     const task = tasks.find(t => t["Task Name"] === taskTitle && (t["Folder Name"] || "").toLowerCase() === folderName.toLowerCase());
-    const dateStr = localDateStr();
+    const dateStr = logDateStr();
     let logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
 
     if (toggleEl.checked) {
@@ -1484,7 +1491,7 @@ function checkLogToggle() {
     if (!toggle) return;
     const taskTitle = $("detailTitle")?.textContent?.trim() || "";
     const folderName = $("detailFolder")?.textContent?.trim() || "";
-    const dateStr = localDateStr();
+    const dateStr = logDateStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
     toggle.checked = logs.some(l => l.date === dateStr && l.task === taskTitle && l.folder === folderName);
     $("workingLabel").classList.toggle("on", toggle.checked);
@@ -1493,11 +1500,12 @@ function checkLogToggle() {
 (function cleanOldLogs() {
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
     if (logs.length === 0) return;
-
-    const todayStr = localDateStr();
-    if (logs[0].date !== todayStr) {
-        localStorage.removeItem("exclusiveTM_taskLogs");
-        console.log("A new day has started. Local logs cleared.");
+    const today = logDateStr();
+    const kept = logs.filter(l => l.date === today);   // keep only the current shift's logs
+    if (kept.length !== logs.length) {
+        if (kept.length) localStorage.setItem("exclusiveTM_taskLogs", JSON.stringify(kept));
+        else localStorage.removeItem("exclusiveTM_taskLogs");
+        console.log("A new shift has started. Old local logs cleared.");
     }
 })();
 
