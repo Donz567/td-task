@@ -53,9 +53,17 @@ a{color:var(--accent)}
 .brand-mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#4338ca);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 12px rgba(79,70,229,.45)}
 .brand-name{color:#fff;font-weight:700;font-size:15px;line-height:1.2}
 .brand-sub{font-size:11.5px;color:#64748b}
-.side-nav{flex:1;overflow-y:auto;padding:6px 12px}
-.nav-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#64748b;font-weight:600;padding:16px 10px 6px}
-.nav-item{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-weight:500;cursor:pointer;margin-bottom:2px;position:relative;transition:background .15s,color .15s}
+.side-nav{flex:1;min-height:0;overflow-y:auto;padding:6px 12px;overscroll-behavior:contain}
+/* slim, faint scrollbar with no arrow buttons */
+.side-nav::-webkit-scrollbar{width:5px}
+.side-nav::-webkit-scrollbar-track{background:transparent}
+.side-nav::-webkit-scrollbar-thumb{background:rgba(148,163,184,.25);border-radius:999px}
+.side-nav::-webkit-scrollbar-thumb:hover{background:rgba(129,140,248,.8)}
+@supports not selector(::-webkit-scrollbar){
+  .side-nav{scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.25) transparent}
+}
+.nav-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#64748b;font-weight:600;padding:11px 10px 4px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:7px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-weight:500;cursor:pointer;margin-bottom:2px;position:relative;transition:background .15s,color .15s}
 .nav-item i{font-size:17px;width:20px;text-align:center}
 .nav-item:hover{background:rgba(255,255,255,.06);color:#e2e8f0}
 .nav-item.active{background:rgba(99,102,241,.2);color:#fff}
@@ -85,9 +93,29 @@ a{color:var(--accent)}
 .view.active{display:block;animation:fade .25s ease}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .main{transition:margin-left .25s ease}
+.side-actions{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.side-actions .amz-btn{margin-bottom:0}
+.pin-btn{width:100%;min-height:38px;gap:10px;padding:8px 12px;font-weight:500;white-space:nowrap;border-radius:8px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.05);color:#cbd5e1;display:none;align-items:center;font-size:13px}
+.pin-btn:hover{background:rgba(255,255,255,.1)}
+.pin-btn[aria-pressed="true"]{background:rgba(99,102,241,.22);border-color:rgba(129,140,248,.45);color:#c7d2fe}
+.brand,.nav-item,.nav-label,.amz-btn,.user-card{white-space:nowrap}
 @media (min-width:992px){
-  .sb-collapsed .sidebar{transform:translateX(-100%)}
-  .sb-collapsed .main{margin-left:0}
+  #menuToggle{display:none}
+  .pin-btn{display:inline-flex}
+  .sidebar{overflow:hidden;transition:width .2s ease,box-shadow .2s ease}
+  /* unpinned: icon rail that opens over the page on hover */
+  .sb-collapsed .main{margin-left:72px}
+  .sb-collapsed .sidebar{width:72px}
+  .sb-collapsed .sidebar:hover,.sb-collapsed .sidebar:has(:focus-visible){width:var(--sb-w);box-shadow:var(--shadow-lg)}
+  .sb-collapsed .sidebar:not(:hover):not(:has(:focus-visible)){
+    .brand{padding-left:17px;padding-right:17px}
+    .brand>div:not(.brand-mark),.nav-item span,.amz-btn .amz-label,.amz-btn .state,.pin-label,.user-card>div:not(.avatar),.logout-btn{display:none}
+    .nav-item{justify-content:center;padding-left:0;padding-right:0;min-height:36px}
+    .nav-label{height:1px;padding:0;margin:8px 10px;overflow:hidden;background:rgba(255,255,255,.1);color:transparent}
+    .amz-btn{justify-content:center;padding-left:0;padding-right:0;min-height:38px}
+    .pin-btn{justify-content:center;padding-left:0;padding-right:0}
+    .user-card{justify-content:center;padding-left:0;padding-right:0}
+  }
 }
 
 /* ---------- PANELS & KPI ---------- */
@@ -132,11 +160,18 @@ a{color:var(--accent)}
 .toolbar .search{flex:1;min-width:220px;position:relative}
 .toolbar .search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
 .toolbar .search input{padding-left:36px}
-#statusFilters{display:flex;flex-wrap:wrap;gap:6px;max-height:92px;overflow-y:auto;margin-bottom:10px;padding-bottom:2px}
+#statusFilters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .chip{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:500;cursor:pointer;user-select:none;transition:all .15s}
 .chip:hover{border-color:var(--accent);color:var(--accent)}
 .chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
-#filterStats{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+#statusFilters .chip{display:inline-flex;align-items:center;gap:7px}
+.chip-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip-dot.tone-success,.chip-dot.tone-warning,.chip-dot.tone-danger,.chip-dot.tone-primary,.chip-dot.tone-neutral{background:currentColor}
+.chip-count{font-size:11px;font-weight:700;min-width:20px;text-align:center;padding:0 6px;border-radius:999px;background:var(--neutral-soft)}
+.chip.active .chip-count{background:rgba(255,255,255,.25)}
+.chip.active .chip-dot{color:inherit}
+#filterStats{font-size:12.5px;color:var(--muted)}
+.list-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 #taskList{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .task-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;cursor:pointer;position:relative;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s,border-color .15s}
 .task-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--accent)}
@@ -189,7 +224,6 @@ a{color:var(--accent)}
 /* ---------- TOOLS ---------- */
 .border-dashed-primary{border:2px dashed var(--accent);color:var(--accent);background:transparent}
 .border-dashed-primary:hover{background:var(--accent-soft);color:var(--accent)}
-#imgProc-log{background:var(--surface-2);}
 .calc-grid-7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 [v-cloak]{display:none}
 .ds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem}
@@ -201,8 +235,8 @@ a{color:var(--accent)}
 .ds-card:hover .ds-card-overlay{opacity:1}
 .ds-blink{animation:ds-blinker 1s linear infinite}
 @keyframes ds-blinker{50%{opacity:0}}
-#ds-log-container::-webkit-scrollbar,#imgProc-log::-webkit-scrollbar,#ds-links-input::-webkit-scrollbar{width:5px}
-#ds-log-container::-webkit-scrollbar-thumb,#imgProc-log::-webkit-scrollbar-thumb,#ds-links-input::-webkit-scrollbar-thumb{background:#6c757d;border-radius:4px}
+#ds-log-container::-webkit-scrollbar,#ds-links-input::-webkit-scrollbar{width:5px}
+#ds-log-container::-webkit-scrollbar-thumb,#ds-links-input::-webkit-scrollbar-thumb{background:#6c757d;border-radius:4px}
 
 /* modal / table theming */
 .modal-content{background:var(--surface);color:var(--text);border:1px solid var(--border)}
@@ -219,6 +253,263 @@ a{color:var(--accent)}
   .topbar{padding:0 16px}
   #lastUpdated{display:none}
 }
+
+/* ---------- IMAGE & METADATA TOOLS (from Listing Studio) ---------- */
+.ls{--panel:var(--surface);--soft:var(--surface-2);--fg:var(--text);--mute:var(--muted);--line:var(--border);
+  --hover:#4338ca;--tint:var(--accent-soft);--on:#fff;--ok:var(--success);--okbg:var(--success-soft);
+  --warn:var(--warning);--warnbg:var(--warning-soft);--bad:var(--danger);--badbg:var(--danger-soft);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+[data-bs-theme="dark"] .ls{--hover:#a5b4fc;--on:#0b1030}
+.view.ls.active{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.ls img{max-width:100%}
+.ls [hidden]{display:none!important}
+.ls svg{flex:none}
+.ls h1,.ls h2,.ls h3,.ls h4,.ls p{margin:0}
+.ls h1{font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.ls h2{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.ls .mute{color:var(--mute);font-size:13px}
+.ls a{color:var(--accent)}
+.ls button,.ls select,.ls input,.ls textarea{font:inherit;color:inherit}
+.ls button{cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  padding:9px 16px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  transition:background .15s,border-color .15s,color .15s,transform .15s;}
+.ls button:hover:not(:disabled){border-color:var(--accent)}
+.ls button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+.ls button.primary:hover:not(:disabled){background:var(--hover)}
+.ls button:disabled{opacity:.4;cursor:default}
+.ls button[aria-pressed="true"]{background:var(--tint);border-color:var(--accent);color:var(--accent);font-weight:600}
+.ls button.ls-small{padding:5px 9px;font-size:12px;border-radius:7px}
+.ls button.wide{flex-basis:100%}
+.ls button.grow{flex:1}
+.ls select,.ls input[type=text],.ls textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  padding:9px 11px;font:inherit;color:inherit;}
+.ls textarea{resize:vertical;font-family:var(--mono);font-size:12px;line-height:1.6}
+.ls :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ls input[type=range]{width:100%;margin:0;accent-color:var(--accent)}
+.ls input[type=checkbox]{accent-color:var(--accent);margin:3px 0 0}
+.ls input[type=color]{width:52px;height:34px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
+.ls .ls-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.ls .group{padding:18px;display:grid;gap:13px}
+.ls .group+.group{border-top:1px solid var(--line)}
+.ls .group>h3{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.ls .ls-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ls .ls-row.mid{justify-content:center}
+.ls .stack{display:grid;gap:16px;align-content:start}
+.ls .cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.ls .cols.wide-left{grid-template-columns:320px minmax(0,1fr)}
+@media (max-width:900px){
+.ls .cols,.ls .cols.wide-left{grid-template-columns:minmax(0,1fr)}
+}
+.ls .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.ls .sec-head p{color:var(--mute);font-size:13px;margin-top:4px}
+.ls .empty{grid-column:1/-1;text-align:center;color:var(--mute);font-size:13px;
+  padding:36px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--panel);}
+.ls .hero{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:26px;display:flex;gap:22px;justify-content:space-between;align-items:center;flex-wrap:wrap;}
+.ls .hero h2{font-size:22px;letter-spacing:-.02em}
+.ls .hero p{color:var(--mute);max-width:62ch;margin-top:6px;font-size:13.5px}
+.ls .hero-badge{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute);
+  background:var(--soft);border-radius:10px;padding:10px 14px;font-weight:600;}
+.ls .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.ls .pipeline{display:grid;grid-template-columns:repeat(4, 1fr);gap:12px;margin-bottom:6px;}
+@media (max-width:900px){
+.ls .pipeline{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+.ls .pipeline{grid-template-columns:1fr}
+}
+.ls .step-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;
+  display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left;
+  transition:transform .15s, box-shadow .15s, border-color .15s;position:relative;overflow:hidden;}
+.ls .step-card:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 8px 22px rgba(16,24,40,.09)}
+.ls .step-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);}
+.ls .step-num{font:700 11px var(--mono);color:var(--accent);background:var(--tint);
+  width:24px;height:24px;border-radius:50%;display:grid;place-items:center;margin-bottom:4px;}
+.ls .step-card h4{font-size:14px;font-weight:600;color:var(--fg);margin:0}
+.ls .step-card p{font-size:12px;color:var(--mute);line-height:1.45;margin:0}
+.ls .privacy-banner{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;
+  display:flex;align-items:center;gap:16px;box-shadow:var(--shadow);flex-wrap:wrap;}
+.ls .privacy-icon{width:44px;height:44px;border-radius:50%;background:var(--okbg);color:var(--ok);
+  display:grid;place-items:center;flex:none;}
+.ls .privacy-text h4{font-size:14px;font-weight:700;margin:0 0 2px}
+.ls .privacy-text p{font-size:12.5px;color:var(--mute);margin:0;line-height:1.5}
+.ls .tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:16px;margin-top:8px}
+.ls .tool-card{display:grid;gap:9px;justify-items:start;align-content:start;text-align:left;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;
+  box-shadow:var(--shadow);font-weight:400;transition:transform .15s,box-shadow .15s,border-color .15s;}
+.ls .tool-card:hover:not(:disabled){transform:translateY(-2px);border-color:var(--accent);box-shadow:0 8px 22px rgba(16,24,40,.09)}
+.ls .ico{width:40px;height:40px;border-radius:10px;background:var(--tint);color:var(--accent);display:grid;place-items:center}
+.ls .ico svg{width:20px;height:20px}
+.ls .tool-card h3{font-size:14px;font-weight:700;letter-spacing:-.01em;color:var(--fg)}
+.ls .tool-card p{font-size:12.5px;color:var(--mute);line-height:1.55}
+.ls .tool-card .go{font-size:12px;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:5px;margin-top:2px}
+.ls .work{display:grid;grid-template-columns:304px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){
+.ls .work{grid-template-columns:minmax(0,1fr)}
+.ls .stage{order:-1}
+}
+.ls label.f{display:grid;gap:6px;font-weight:500;font-size:13px}
+.ls label.f span{display:flex;justify-content:space-between}
+.ls label.f b{font:500 12px var(--mono);color:var(--accent)}
+.ls label.c{display:flex;gap:9px;align-items:flex-start;font-size:13px}
+.ls .stage{display:grid;gap:16px;min-width:0}
+.ls .drop{border:1.5px dashed var(--line);background:var(--panel);border-radius:14px;
+  padding:34px 18px;text-align:center;display:grid;gap:12px;justify-items:center;
+  transition:background .15s,border-color .15s;}
+.ls .drop.over{border-color:var(--accent);background:var(--tint)}
+.ls .drop.compact{padding:22px 14px}
+.ls .ls-badge{width:52px;height:52px;border-radius:50%;background:var(--tint);color:var(--accent);display:grid;place-items:center}
+.ls .drop h2{font-size:16px}
+.ls .types{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.ls .types i{font:500 11px var(--mono);font-style:normal;background:var(--soft);color:var(--mute);border-radius:5px;padding:1px 7px}
+.ls .ls-toolbar{justify-content:space-between;padding:12px 14px;gap:12px}
+.ls #count{display:block;font-size:15px;font-weight:600}
+.ls #status{font-size:13px;background:var(--tint);border-radius:8px;padding:9px 13px}
+.ls #status:empty{display:none}
+.ls #status.bad{background:var(--badbg);color:var(--bad)}
+.ls #bar{height:4px;border-radius:4px;background:var(--soft);overflow:hidden}
+.ls #bar div{height:100%;background:var(--accent);width:0;transition:width .2s}
+.ls #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.ls .ls-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0;}
+.ls .shot{background:var(--soft);padding:12px;border-bottom:1px solid var(--line)}
+.ls .ls-card canvas{display:block;width:100%;aspect-ratio:1;background:#fff;border-radius:4px}
+.ls .ls-card .body{padding:12px;display:grid;gap:8px;align-content:start;flex:1}
+.ls .name{font:500 12px var(--mono);overflow-wrap:anywhere}
+.ls .meta{font:400 11px var(--mono);color:var(--mute)}
+.ls .chips{display:flex;gap:5px;flex-wrap:wrap}
+.ls .ls-chip{font-size:11px;font-weight:600;border-radius:6px;padding:2px 8px}
+.ls .ls-chip.ok{background:var(--okbg);color:var(--ok)}
+.ls .ls-chip.warn{background:var(--warnbg);color:var(--warn)}
+.ls .ls-chip.bad{background:var(--badbg);color:var(--bad)}
+.ls .actions{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+.ls #found{display:grid;gap:8px}
+.ls #found div{background:var(--soft);border-radius:8px;padding:9px 12px;min-width:0}
+.ls #found a{color:var(--accent);font:12px var(--mono);overflow-wrap:anywhere}
+.ls .tw{overflow-x:auto}
+.ls .ls-table{border-collapse:collapse;width:100%}
+.ls .ls-table th,.ls .ls-table td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13.5px}
+.ls .ls-table th{font-weight:600;width:34%;color:var(--fg)}
+.ls .ls-table td{color:var(--mute)}
+.ls .ls-table tr:last-child th,.ls .ls-table tr:last-child td{border-bottom:0}
+.ls .pv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.ls .pv{position:relative;margin:0;aspect-ratio:1;border:1px solid var(--line);border-radius:12px;
+  background:var(--soft);overflow:hidden;display:grid;place-items:center;box-shadow:var(--shadow);}
+.ls .pv img{width:100%;height:100%;object-fit:cover;display:block}
+.ls .pv-ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8px;font:11px var(--mono);color:var(--mute)}
+.ls .pv-ph.bad{color:var(--bad)}
+.ls .pv figcaption{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;
+  background:linear-gradient(transparent,rgba(8,12,22,.82));color:#fff;
+  font:10px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ls .log{background:#0d1117;color:#c9d3e3;border-radius:10px;padding:12px;
+  font:12px/1.7 var(--mono);max-height:260px;overflow:auto;
+  display:grid;gap:1px;align-content:start;border:1px solid #1d2531;}
+.ls .log .l-success{color:#5fd39a}
+.ls .log .l-error{color:#ff9a91}
+.ls .log .l-warning{color:#f2bb66}
+.ls .log .l-system{color:#8ea2ff}
+.ls .log .l-info{color:#a9b4c8}
+.ls .wp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ls .wp-item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:14px;align-items:center;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:var(--shadow);}
+@media (max-width:480px){
+.ls .wp-item{grid-template-columns:60px minmax(0,1fr)}
+.ls .wp-item .acts{grid-column:1/-1;justify-content:flex-end}
+}
+.ls .thumb{width:60px;height:60px;border-radius:8px;overflow:hidden;background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/12px 12px}
+.ls .thumb img{width:100%;height:100%;object-fit:contain}
+.ls .wp-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.ls .wp-meta{font:12px/1.7 var(--mono);color:var(--mute)}
+.ls .wp-meta b{font-weight:500;color:var(--ok)}
+.ls .wp-meta .up{color:var(--warn)}
+.ls .wp-meta .err{color:var(--bad)}
+.ls .acts{display:flex;gap:6px}
+.ls .acts button{padding:8px 12px;font-size:13px}
+.ls .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);padding:4px;border-radius:11px}
+.ls .seg button{border:0;background:transparent;font-family:var(--mono);border-radius:8px}
+.ls .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+.ls .stats-box{border-top:1px solid var(--line);padding-top:14px;font:13px/1.9 var(--mono);font-variant-numeric:tabular-nums}
+.ls .stats-box div{display:flex;justify-content:space-between;gap:12px}
+.ls .stats-box span:first-child{color:var(--mute)}
+.ls .msg{font-size:13px;color:var(--mute)}
+.ls .msg:empty{display:none}
+.ls .msg.bad{color:var(--bad)}
+.ls progress{width:100%;height:6px;accent-color:var(--accent)}
+.ls .hint{margin:8px 0 0;color:var(--mute);font-size:12.5px}
+.ls .tg-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ls .tg-item{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;
+  background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:10px 12px;}
+.ls .tg-item svg{color:var(--ok)}
+.ls .tg-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ls .md-list{list-style:none;margin:0;padding:8px;display:grid;gap:4px;max-height:420px;overflow:auto}
+.ls .md-item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:9px;cursor:pointer;
+  border:1px solid transparent;transition:background .15s,border-color .15s;}
+.ls .md-item:hover{background:var(--soft);border-color:var(--line)}
+.ls .md-item[aria-current="true"]{background:var(--tint);border-color:var(--accent)}
+.ls .md-item .thumb{width:40px;height:40px;border-radius:7px;flex:none}
+.ls .md-item .nm{min-width:0;flex:1}
+.ls .md-item .nm p:first-child{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ls .md-item .nm p:last-child{font-size:11px;color:var(--mute)}
+.ls .md-main{display:flex;flex-direction:column;min-height:420px;overflow:hidden}
+.ls .md-main-head{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ls .md-main-head .thumb{width:48px;height:48px;border-radius:9px;flex:none;display:grid;place-items:center;background:var(--soft);color:var(--mute)}
+.ls .md-body{flex:1;overflow:auto;padding:0}
+.ls .md-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.ls .md-table th{position:sticky;top:0;background:var(--soft);text-align:left;padding:10px 14px;
+  font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);
+  border-bottom:1px solid var(--line);}
+.ls .md-table td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.ls .md-table td:first-child{font-weight:600;width:36%;color:var(--fg)}
+.ls .md-table td:last-child{font-family:var(--mono);color:var(--mute);word-break:break-word}
+.ls .md-nodata{padding:48px 20px;text-align:center;color:var(--mute);font-size:13px}
+.ls .md-nodata svg{margin-bottom:10px;color:var(--line)}
+.ls .md-loading{padding:40px;text-align:center;color:var(--mute);font-size:13px}
+.ls .doc{display:grid;gap:16px;max-width:920px}
+.ls .doc section{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:22px;box-shadow:var(--shadow);display:grid;gap:10px;}
+.ls .doc h3{font-size:15px;font-weight:700;display:flex;align-items:center;gap:10px}
+.ls .doc h3 .ico{width:32px;height:32px;border-radius:9px}
+.ls .doc h3 .ico svg{width:17px;height:17px}
+.ls .doc p,.ls .doc li{color:var(--mute);font-size:13.5px;line-height:1.65}
+.ls .doc ul,.ls .doc ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.ls .doc code{font:12px var(--mono);background:var(--soft);padding:1px 6px;border-radius:5px;color:var(--fg)}
+.ls .doc .kbd{font:11px var(--mono);background:var(--soft);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--fg)}
+.ls .note{border-left:3px solid var(--accent);background:var(--tint);border-radius:0 10px 10px 0;
+  padding:12px 14px;font-size:13px;color:var(--fg);}
+@media (prefers-reduced-motion:reduce){
+.ls *{transition:none!important;animation:none!important}
+}
+
+/* ---------- COLOUR THEMES (palettes from colorhunt.co) ---------- */
+html[data-palette="sage"][data-bs-theme="light"]{--bg:#FEFAF3;--surface:#fff;--surface-2:#F7F4EA;--border:#E2E6D8;--accent:#557253;--accent-soft:#F6E2E9;--sidebar-bg:#B8CFB3;--sidebar-text:#24331f;--ink:#24331f;--ink-muted:#5d6b58;--bs-primary-rgb:85,114,83}
+html[data-palette="sage"][data-bs-theme="dark"]{--bg:#111711;--surface:#19221a;--surface-2:#212c22;--border:#2f3e30;--accent:#B8CFB3;--accent-soft:rgba(184,207,179,.16);--sidebar-bg:#0c110c;--bs-primary-rgb:184,207,179}
+html[data-palette="peach"][data-bs-theme="light"]{--bg:#FFF9EE;--surface:#fff;--surface-2:#FFF4DE;--border:#F5E0D3;--accent:#B03E62;--accent-soft:#FFE8C4;--sidebar-bg:#FFDDDD;--sidebar-text:#4a2431;--ink:#4a2431;--ink-muted:#80606a;--bs-primary-rgb:176,62,98}
+html[data-palette="peach"][data-bs-theme="dark"]{--bg:#1a1114;--surface:#25181d;--surface-2:#301f26;--border:#452d36;--accent:#FFCED8;--accent-soft:rgba(255,206,216,.16);--sidebar-bg:#130c0e;--bs-primary-rgb:255,206,216}
+html[data-palette="lavender"][data-bs-theme="light"]{--bg:#FCF9EC;--surface:#fff;--surface-2:#F5F1F6;--border:#E4DDEC;--accent:#6061B6;--accent-soft:#EAE2F4;--sidebar-bg:#C9B5E0;--sidebar-text:#00105B;--ink:#00105B;--ink-muted:#55598a;--bs-primary-rgb:96,97,182}
+html[data-palette="lavender"][data-bs-theme="dark"]{--bg:#0b0e26;--surface:#141838;--surface-2:#1c2148;--border:#2c3263;--accent:#C9B5E0;--accent-soft:rgba(201,181,224,.16);--sidebar-bg:#070a1f;--bs-primary-rgb:201,181,224}
+html[data-palette] :is(.brand-mark,.avatar){background:var(--accent);box-shadow:none}
+html[data-palette] .nav-item.active::before{background:var(--accent)}
+html[data-palette] .btn-primary{--bs-btn-active-bg:var(--accent);--bs-btn-active-border-color:var(--accent);--bs-btn-disabled-bg:var(--accent);--bs-btn-disabled-border-color:var(--accent)}
+html[data-palette] .form-check-input:checked{background-color:var(--accent);border-color:var(--accent)}
+html[data-palette][data-bs-theme="dark"] :is(.btn-primary,.chip.active,.pagination .active .page-link,.brand-mark,.avatar){color:#14141c}
+html[data-palette][data-bs-theme="dark"] :is(.nav-item.active,.pin-btn[aria-pressed="true"]){background:var(--accent-soft);color:#fff}
+html[data-palette][data-bs-theme="light"] .sidebar{
+  :is(.brand-name,.user-name){color:var(--ink)}
+  :is(.brand-sub,.user-role,.nav-label,.logout-btn){color:var(--ink-muted)}
+  .nav-item:hover{background:rgba(255,255,255,.45);color:var(--ink)}
+  .nav-item.active{background:rgba(255,255,255,.75);color:var(--ink)}
+  :is(.amz-btn,.pin-btn){background:rgba(255,255,255,.5);border-color:rgba(0,0,0,.08);color:var(--ink)}
+  .pin-btn[aria-pressed="true"]{background:#fff;border-color:var(--accent);color:var(--accent)}
+  :is(.nav-count,.amz-btn .state){background:rgba(0,0,0,.08);color:var(--ink)}
+  .amz-btn[data-state="on"]{background:#ecfdf3;border-color:#039855;color:#05603a}
+  .side-footer{border-color:rgba(0,0,0,.1)}
+  .side-nav::-webkit-scrollbar-thumb{background:rgba(0,0,0,.2)}
+}
+html[data-palette][data-bs-theme="light"] .sb-collapsed .sidebar:not(:hover) .nav-label{background:rgba(0,0,0,.14);color:transparent}
+.palette-picker{display:flex;gap:4px;padding:4px;border:1px solid var(--border);border-radius:999px;background:var(--surface)}
+.swatch{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.18);padding:0;cursor:pointer}
+.swatch[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+@media (max-width:575px){.palette-picker{gap:3px;padding:3px}.swatch{width:17px;height:17px}}
 </style>
 </head>
 <body>
@@ -248,18 +539,33 @@ a{color:var(--accent)}
     <a class="nav-item" data-view="tasks"><i class="bi bi-list-task"></i><span>My Tasks</span><span class="nav-count" id="navTaskCount">0</span></a>
     <a class="nav-item" id="navLogs"><i class="bi bi-journal-text"></i><span>Daily Logs</span></a>
 
-    <div class="nav-label">Tools</div>
-    <a class="nav-item" data-view="imgproc"><i class="bi bi-images"></i><span>HD Image Processor</span></a>
-    <a class="nav-item" data-view="payroll"><i class="bi bi-calculator"></i><span>Payroll Calculator</span></a>
+    <div class="nav-label">Image Tools</div>
+    <a class="nav-item" data-view="resizer"><i class="bi bi-bounding-box"></i><span>Image Resizer</span></a>
+    <a class="nav-item" data-view="grab"><i class="bi bi-link-45deg"></i><span>Amazon Images</span></a>
     <a class="nav-item" data-view="drivesync"><i class="bi bi-cloud-arrow-down"></i><span>DriveSync Pro</span></a>
+    <a class="nav-item" data-view="webp"><i class="bi bi-arrow-repeat"></i><span>WebP Converter</span></a>
+
+    <div class="nav-label">Metadata</div>
+    <a class="nav-item" data-view="tagger"><i class="bi bi-tag"></i><span>XMP Tagger</span></a>
+    <a class="nav-item" data-view="reader"><i class="bi bi-file-earmark-text"></i><span>Metadata Reader</span></a>
+
+    <div class="nav-label">Tools</div>
+    <a class="nav-item" data-view="payroll"><i class="bi bi-calculator"></i><span>Payroll Calculator</span></a>
+
+    <div class="nav-label">Reference</div>
+    <a class="nav-item" data-view="rules"><i class="bi bi-shield-check"></i><span>Image Rules</span></a>
+    <a class="nav-item" data-view="docs"><i class="bi bi-book"></i><span>Documentation</span></a>
 
     <div class="nav-label">App</div>
     <a class="nav-item" data-view="about"><i class="bi bi-info-circle"></i><span>About</span></a>
   </nav>
   <div class="side-footer">
+    <div class="side-actions">
     <button id="amzNotifToggleBtn" class="amz-btn" data-state="off" onclick="toggleAmazonNotifs()">
-      <i class="bi bi-bell" id="amzNotifIcon"></i> Amazon Notifs <span class="state" id="amzNotifStateText">OFF</span>
+      <i class="bi bi-bell" id="amzNotifIcon"></i> <span class="amz-label">Amazon Notifs</span> <span class="state" id="amzNotifStateText">OFF</span>
     </button>
+    <button id="pinBtn" class="pin-btn" type="button"><i class="bi bi-pin-angle"></i></button>
+    </div>
     <div class="user-card">
       <div class="avatar" id="userAvatar">?</div>
       <div style="min-width:0"><div class="user-name" id="userName">—</div><div class="user-role">Signed in</div></div>
@@ -275,6 +581,12 @@ a{color:var(--accent)}
     <h1 class="page-title" id="pageTitle">Dashboard</h1>
     <div class="ms-auto d-flex align-items-center gap-2">
       <small class="text-muted me-2" id="lastUpdated"></small>
+      <div class="palette-picker" role="group" aria-label="Color theme">
+        <button type="button" class="swatch" data-palette-choice="default" title="Default" aria-label="Default theme" style="background:conic-gradient(#4f46e5 0 25%,#818cf8 0 50%,#0f172a 0 75%,#eef2ff 0)"></button>
+        <button type="button" class="swatch" data-palette-choice="sage" title="Sage" aria-label="Sage theme" style="background:conic-gradient(#F6E2E9 0 25%,#FEFAF3 0 50%,#B8CFB3 0 75%,#84A282 0)"></button>
+        <button type="button" class="swatch" data-palette-choice="peach" title="Peach" aria-label="Peach theme" style="background:conic-gradient(#FFCED8 0 25%,#FFDDDD 0 50%,#FFF4DE 0 75%,#FFE8C4 0)"></button>
+        <button type="button" class="swatch" data-palette-choice="lavender" title="Lavender" aria-label="Lavender theme" style="background:conic-gradient(#00105B 0 25%,#6061B6 0 50%,#C9B5E0 0 75%,#FCF9EC 0)"></button>
+      </div>
       <button class="icon-btn" id="refreshBtn" title="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
       <button class="icon-btn" id="darkModeToggle" title="Toggle dark mode"><i class="bi bi-moon"></i></button>
     </div>
@@ -360,7 +672,10 @@ a{color:var(--accent)}
         </select>
       </div>
       <div id="statusFilters"></div>
-      <div id="filterStats"></div>
+      <div class="list-head">
+        <div id="filterStats"></div>
+        <nav aria-label="Task pages (top)"><ul class="pagination pagination-sm mb-0" id="paginationTop"></ul></nav>
+      </div>
       <div id="taskList" class="mb-4"></div>
       <nav><ul class="pagination justify-content-center" id="pagination"></ul></nav>
     </section>
@@ -370,27 +685,338 @@ a{color:var(--accent)}
       <div id="taskDetail"></div>
     </section>
 
-    <!-- ===== IMAGE PROCESSOR ===== -->
-    <section class="view" id="view-imgproc">
-      <div class="row g-4">
-        <div class="col-lg-4">
-          <div class="panel h-100"><div class="panel-body d-flex flex-column h-100">
-            <h6 class="panel-title mb-3">Control Panel</h6>
-            <div class="rounded-3 p-3 mb-3 tone-primary" style="font-size:13px;"><strong><i class="bi bi-cpu"></i> System active</strong><br>Format: HD 2000px · White background · JPG 90%</div>
-            <div id="imgProc-log" class="p-3 rounded mb-3 flex-grow-1 border" style="min-height:250px;overflow-y:auto;font-family:monospace;font-size:12px;">System ready. Awaiting instructions…</div>
-            <button id="imgProc-processBtn" class="btn btn-primary btn-lg w-100 fw-semibold" onclick="imgProc_startProcessing()"><i class="bi bi-lightning-charge-fill me-1"></i> Launch Batch Process</button>
-          </div></div>
-        </div>
-        <div class="col-lg-8">
-          <div class="panel mb-3"><div class="panel-body">
-            <label class="form-label fw-semibold text-muted text-uppercase" style="font-size:12px;">Global Style Name</label>
-            <input type="text" id="imgProc-style" class="form-control form-control-lg" placeholder="e.g. Polo_Summer_2026">
-          </div></div>
-          <div id="imgProc-variantGrid" class="d-flex flex-wrap gap-3 mb-3"></div>
-          <button class="btn border-dashed-primary w-100 fw-semibold py-3" onclick="imgProc_addVariant()"><i class="bi bi-plus-circle me-1"></i> Add Color Variant Card</button>
+    <!-- ===== RESIZER ===== -->
+    <section id="view-resizer" class="view ls">
+      <div class="work">
+        <aside class="ls-panel">
+          <div class="group"><h3>Canvas</h3>
+            <label class="f">Dimension
+              <select id="size">
+                <option value="1000">1000 × 1000 px</option>
+                <option value="2000" selected>2000 × 2000 px</option>
+                <option value="3000">3000 × 3000 px</option>
+              </select>
+            </label>
+            <label class="f">Framing
+              <select id="frame">
+                <option value="whole">Fit the whole photo</option>
+                <option value="trim">Trim white edges, then fit product</option>
+              </select>
+            </label>
+            <label class="f"><span>Fill of the square: <b id="fillv">100%</b></span><input type="range" id="fill" min="50" max="100" value="100"></label>
+            <label class="c"><input type="checkbox" id="noup"><span>Don't enlarge small photos (adds more white instead)</span></label>
+          </div>
+
+          <div class="group"><h3>Background</h3>
+            <button id="wb" aria-pressed="false">Make background white: Off</button>
+            <label class="f" id="tolwrap" hidden><span>Strength: <b id="tolv">30</b></span><input type="range" id="tol" min="5" max="90" value="30"></label>
+            <p class="mute">Replaces a plain backdrop with pure white. Raise the strength if grey remains; lower it if the product fades. You can also switch it per image.</p>
+          </div>
+
+          <div class="group"><h3>Export</h3>
+            <label class="f">Format
+              <select id="fmt"><option value="jpg">JPG (recommended)</option><option value="png">PNG</option></select>
+            </label>
+            <label class="f" id="qwrap"><span>JPG quality: <b id="qv">92</b></span><input type="range" id="q" min="60" max="100" value="92"></label>
+            <label class="f">File names
+              <select id="naming">
+                <option value="keep">Original name + size</option>
+                <option value="asin">One product: ASIN.MAIN, PT01…</option>
+                <option value="group">Many products: group by file name</option>
+              </select>
+            </label>
+            <label class="f" id="asinwrap" hidden>ASIN or other product ID<input type="text" id="asin" placeholder="B0XXXXXXXX" autocomplete="off"></label>
+            <p class="mute" id="namehelp"></p>
+          </div>
+        </aside>
+
+        <div class="stage">
+          <div id="drop" class="drop">
+            <div class="ls-badge">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></svg>
+            </div>
+            <div><h2>Drag and drop images or folders</h2><p class="mute">Bulk upload. Every image is centered on a white square.</p></div>
+            <div class="types"><i>JPG</i><i>JPEG</i><i>PNG</i><i>WEBP</i></div>
+            <div class="ls-row mid">
+              <button class="primary" id="pick">Select images</button>
+              <button id="pickdir">Select folder</button>
+            </div>
+            <input type="file" id="files" multiple accept=".jpg,.jpeg,.png,.webp" hidden>
+            <input type="file" id="dir" webkitdirectory multiple hidden>
+          </div>
+
+          <div class="ls-panel ls-row ls-toolbar">
+            <div><b id="count"></b><span class="mute" id="summary"></span></div>
+            <div class="ls-row">
+              <button id="clear">Remove all</button>
+              <button class="primary" id="zip">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M4 20h16"/></svg>
+                Download all (ZIP)
+              </button>
+            </div>
+          </div>
+
+          <div id="bar" hidden><div></div></div>
+          <p id="status" role="status"></p>
+          <div id="grid"></div>
         </div>
       </div>
-      <canvas id="imgProc-canvas" style="display:none;"></canvas>
+    </section>
+
+    <!-- ===== GRAB ===== -->
+    <section id="view-grab" class="view ls">
+      <div class="ls-panel" style="padding:24px;display:grid;gap:16px;max-width:900px">
+        <div>
+          <h2>Get full-size images from your listing</h2>
+          <p class="mute" style="margin-top:6px">Open your product page, view the page source (<span class="kbd">Ctrl+U</span> or <span class="kbd">⌥⌘U</span> on Mac), select all, copy, and paste below. You can also paste image links, one per line. Use it only for images you own or have permission to use.</p>
+        </div>
+        <label class="f">Page source or image links
+          <textarea id="src" placeholder="https://m.media-amazon.com/images/I/…jpg" style="min-height:200px"></textarea>
+        </label>
+        <div class="ls-row">
+          <button class="primary" id="find">Find images</button>
+          <button id="copy" disabled>Copy all links</button>
+          <button id="import" disabled>Send to resizer</button>
+        </div>
+        <p id="gstatus" role="status" class="mute"></p>
+        <div id="found"></div>
+      </div>
+    </section>
+
+    <!-- ===== WEBP ===== -->
+    <section id="view-webp" class="view ls">
+      <div class="cols">
+        <div class="stack">
+          <div class="drop" id="wp-drop">
+            <div class="ls-badge">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7"/><path d="M21 12a9 9 0 0 1-15 6.7"/><path d="M17 3v5h-5"/><path d="M7 21v-5h5"/></svg>
+            </div>
+            <h2>Drop WebP files here</h2>
+            <p class="mute">You can also paste images with Ctrl or ⌘ + V.</p>
+            <div class="ls-row mid">
+              <button class="primary" id="wp-pick">Choose files</button>
+              <button id="wp-sample">Try sample images</button>
+            </div>
+            <input type="file" id="wp-file" accept=".webp,image/webp" multiple hidden>
+          </div>
+          <p class="msg" id="wp-msg" role="status"></p>
+          <ul class="wp-list" id="wp-list"></ul>
+        </div>
+
+        <aside class="ls-panel" style="position:sticky;top:80px">
+          <div class="group"><h3>Output settings</h3>
+            <div>
+              <div class="label" style="display:flex;justify-content:space-between;font-weight:600;font-size:13px;margin-bottom:8px">Format</div>
+              <div class="seg" role="group" aria-label="Output format">
+                <button data-fmt="jpg" aria-pressed="true">JPG</button>
+                <button data-fmt="png" aria-pressed="false">PNG</button>
+              </div>
+              <p class="hint" id="wp-fmthint"></p>
+            </div>
+            <div id="wp-jpgopts">
+              <label class="f"><span>Quality: <b id="wp-qout">90%</b></span><input type="range" id="wp-quality" min="40" max="100" value="90"></label>
+              <label class="f" style="margin-top:12px"><span>Fill for transparent areas</span><input type="color" id="wp-bg" value="#ffffff"></label>
+            </div>
+            <div class="stats-box">
+              <div><span>Ready</span><span id="wp-count">0 of 0</span></div>
+              <div><span>Original</span><span id="wp-in">0 KB</span></div>
+              <div><span>Converted</span><span id="wp-out">0 KB</span></div>
+            </div>
+            <progress id="wp-prog" max="1" value="0" hidden></progress>
+            <button class="primary wide" id="wp-zip" disabled>Download all as ZIP</button>
+            <button class="wide" id="wp-clear" disabled>Clear list</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===== TAGGER ===== -->
+    <section id="view-tagger" class="view ls">
+      <div class="ls-panel" style="padding:26px;display:grid;gap:20px;max-width:820px">
+        <div>
+          <h2>Amazon XMP AI Tagger</h2>
+          <p class="mute" style="margin-top:6px">Safely merges <code style="font:12px var(--mono);background:var(--soft);padding:1px 6px;border-radius:5px">contains-synthetic-performer</code> into the Tags &amp; Subject fields without touching the image pixels.</p>
+        </div>
+
+        <div id="tg-drop" class="drop" role="button" tabindex="0">
+          <div class="ls-badge">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></svg>
+          </div>
+          <div><h2>Drag &amp; drop JPEGs or PNGs here</h2><p class="mute">or click to browse</p></div>
+          <input type="file" id="tg-file" accept="image/jpeg,image/png" multiple hidden>
+        </div>
+
+        <div id="tg-results" class="stack" hidden>
+          <div class="ls-row" style="justify-content:space-between">
+            <h3 style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)">Processed images</h3>
+            <button class="primary" id="tg-download">Download all</button>
+          </div>
+          <ul class="tg-list" id="tg-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== READER ===== -->
+    <section id="view-reader" class="view ls">
+      <div class="cols">
+        <div class="stack">
+          <div id="md-drop" class="drop compact" role="button" tabindex="0">
+            <div class="ls-badge" style="width:42px;height:42px">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></svg>
+            </div>
+            <div><h2 style="font-size:14px">Drop images here</h2><p class="mute" style="font-size:12px">JPEG, PNG, WebP, HEIC</p></div>
+            <input type="file" id="md-file" multiple accept="image/*" hidden>
+          </div>
+
+          <div class="ls-panel">
+            <div class="ls-row" style="justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)">
+              <b style="font-size:13px">Uploaded files (<span id="md-count">0</span>)</b>
+              <button class="ls-small" id="md-clear" hidden>Clear all</button>
+            </div>
+            <ul class="md-list" id="md-list"></ul>
+          </div>
+        </div>
+
+        <div class="ls-panel md-main">
+          <div class="md-main-head">
+            <div class="thumb" id="md-thumb">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            </div>
+            <div style="min-width:0">
+              <h2 id="md-name" style="font-size:15px">Select an image</h2>
+              <p class="mute" id="md-info" style="font-size:12px">Size / type will appear here</p>
+            </div>
+          </div>
+          <div class="md-body">
+            <div id="md-loading" class="md-loading" hidden>Reading metadata…</div>
+            <table class="md-table" id="md-table" hidden>
+              <thead><tr><th>Property tag</th><th>Value</th></tr></thead>
+              <tbody id="md-tbody"></tbody>
+            </table>
+            <div id="md-nodata" class="md-nodata">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v4h1"/></svg>
+              <p>No metadata to display</p>
+              <p style="font-size:12px;margin-top:4px">Select an image from the list or upload a file containing EXIF/XMP tags.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== RULES ===== -->
+    <section id="view-rules" class="view ls">
+      <div class="ls-panel" style="padding:26px;display:grid;gap:16px;max-width:900px">
+        <div>
+          <h2>Amazon image rules to check before upload</h2>
+          <p class="mute" style="margin-top:6px">Use this as a pre-flight checklist for every batch you export.</p>
+        </div>
+        <div class="tw">
+          <table class="ls-table">
+            <tr><th>Main image background</th><td>Pure white (RGB 255, 255, 255). The product is the only item shown.</td></tr>
+            <tr><th>Product fill</th><td>At least 85% of the frame on the main image.</td></tr>
+            <tr><th>Text and graphics</th><td>No text, logos, watermarks or promotional messages on the main image.</td></tr>
+            <tr><th>Size</th><td>1000 px or more on the longest side is commonly advised so zoom works.</td></tr>
+            <tr><th>Format</th><td>JPG, PNG, TIF or GIF. WEBP is converted here to JPG or PNG.</td></tr>
+            <tr><th>File names</th><td><code>ID.MAIN.jpg</code>, <code>ID.PT01.jpg</code> to <code>ID.PT08.jpg</code>, with no spaces or extra characters.</td></tr>
+          </table>
+        </div>
+        <p class="mute">Rules differ by category and change over time. Seller Central has the current version. The checks on each image are estimates and cannot detect text, logos or extra items.</p>
+      </div>
+    </section>
+
+    <!-- ===== DOCS ===== -->
+    <section id="view-docs" class="view ls">
+      <div class="doc">
+
+        <section>
+          <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Getting started</h3>
+          <p>The image and metadata tools are built into Task Manager. Pick one from the sidebar.</p>
+          <ul>
+            <li>The moon button in the top bar switches between light and dark themes; your choice is remembered.</li>
+            <li>On smaller screens, open the sidebar with the menu button.</li>
+            <li>Image resizing, conversion and tagging happen on your device.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></span>Image Resizer</h3>
+          <p>Drop images or a whole folder onto the drop zone. Each file is analysed once, then re-rendered whenever you change a setting.</p>
+          <ul>
+            <li><strong>Dimension</strong> — the square edge length of the output. 2000 px is a safe default.</li>
+            <li><strong>Framing</strong> — "Fit the whole photo" keeps the original crop; "Trim white edges" finds the product and fits that instead.</li>
+            <li><strong>Fill</strong> — how much of the square the product occupies. Below 100% adds more white margin.</li>
+            <li><strong>Make background white</strong> — flood-fills the plain backdrop with pure white. The strength slider controls how close to the edge colour a pixel must be. Switch it per image with the wide button on each card.</li>
+            <li><strong>File names</strong> — <code>keep</code> appends the size, <code>asin</code> produces <code>ASIN.MAIN</code>, <code>ASIN.PT01</code>…, and <code>group</code> derives an ID from the text before the first space, dash, underscore or dot.</li>
+            <li><strong>Download all (ZIP)</strong> — bundles every card into one uncompressed ZIP, built in the browser.</li>
+          </ul>
+          <div class="note">Each card shows quality checks: background whiteness, estimated product fill, enlargement factor and per-product file counts. They are estimates, not guarantees.</div>
+        </section>
+
+        <section>
+          <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2-2A5 5 0 0 0 12 4l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.07 0l-2 2A5 5 0 0 0 12 20l1.1-1.1"/></svg></span>Amazon Images</h3>
+          <p>Paste the full page source of a product page, or just a list of image links. The extractor prefers <code>"hiRes"</code> entries when they exist and falls back to any Amazon media URL it can find.</p>
+          <ul>
+            <li>Size suffixes are stripped, so you get the original resolution instead of a thumbnail.</li>
+            <li><strong>Copy all links</strong> puts the list on your clipboard.</li>
+            <li><strong>Send to resizer</strong> downloads the images and loads them straight into the Image Resizer queue.</li>
+          </ul>
+          <p>Only use this on images you own or have permission to publish.</p>
+        </section>
+
+        <section>
+          <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="m8 18 4 4 4-4"/><path d="M20.4 16.6A4.5 4.5 0 0 0 17.5 8.5h-1.1A6 6 0 0 0 6 10a4 4 0 0 0 .5 7"/></svg></span>DriveSync Pro</h3>
+          <p>Paste Google Drive share links, one per line. File IDs are extracted and thumbnails are requested from Google's thumbnail endpoint.</p>
+          <ul>
+            <li><strong>Download all as ZIP</strong> calls your Google Apps Script endpoint, which compresses the files server-side and returns a ZIP ID. The browser then starts the download.</li>
+            <li>The endpoint URL lives in the <code>DS_GAS_WEB_APP_URL</code> constant in the script — replace it with your own deployment if needed.</li>
+            <li>Files must be shared as "anyone with the link" for previews and ZIP to work.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7"/><path d="M21 12a9 9 0 0 1-15 6.7"/><path d="M17 3v5h-5"/><path d="M7 21v-5h5"/></svg></span>WebP Converter</h3>
+          <p>Add WebP files by dragging, browsing or pasting. Each file is decoded and re-encoded locally.</p>
+          <ul>
+            <li><strong>JPG</strong> gives smaller files and no transparency; transparent areas are filled with the colour you pick.</li>
+            <li><strong>PNG</strong> keeps transparency, but files are usually larger.</li>
+            <li>Changing the format, quality or fill colour re-converts the whole list.</li>
+            <li><strong>Download all as ZIP</strong> bundles every converted file.</li>
+          </ul>
+          <p>Animated WebP files are converted from their first frame only.</p>
+        </section>
+
+        <section>
+          <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8Z"/><circle cx="7" cy="7" r="1.3"/></svg></span>XMP Tagger</h3>
+          <p>Adds the keyword <code>contains-synthetic-performer</code> to the image metadata without re-encoding the pixels.</p>
+          <ul>
+            <li>JPEG: a new APP1 XMP segment is written right after the SOI marker, or merged into an existing XMP packet.</li>
+            <li>PNG: an <code>iTXt</code> chunk with the <code>XML:com.adobe.xmp</code> keyword is inserted after <code>IHDR</code>.</li>
+            <li>Existing XMP is preserved — the new description is appended before <code>&lt;/rdf:RDF&gt;</code>.</li>
+            <li>If the keyword already exists, the file is passed through unchanged.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>Metadata Reader</h3>
+          <p>Reads EXIF, IPTC and XMP blocks with ExifReader and lists every tag it can decode. Thumbnails and maker notes are skipped to keep the table readable.</p>
+          <ul>
+            <li>Click any file in the list to see its tags.</li>
+            <li>Files are parsed once and cached until you clear the list.</li>
+            <li>Images with stripped metadata will show the empty state.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.6 3.2 7.9 7.5 9 4.3-1.1 7.5-4.4 7.5-9V6Z"/><path d="m9 12 2 2 4-4"/></svg></span>Privacy and limits</h3>
+          <ul>
+            <li>Every conversion, resize and metadata edit runs in the browser; those tools do not upload your images.</li>
+            <li>For the image tools, the only network calls go to Google Fonts, the CDN libraries (ExifReader, JSZip), Amazon when you send listing images to the resizer, and — when you use DriveSync Pro — your own Apps Script endpoint and Google's thumbnail service.</li>
+            <li>Very large images (above roughly 16 megapixels) may fail to encode in some browsers.</li>
+            <li>Downloads above 10 MB are flagged, since some marketplaces reject them.</li>
+          </ul>
+        </section>
+
+      </div>
     </section>
 
     <!-- ===== PAYROLL ===== -->
@@ -491,7 +1117,7 @@ a{color:var(--accent)}
                   <div class="d-flex justify-content-between fw-bold pt-2 mt-2 border-top border-danger border-opacity-25"><span>Total Deductions:</span><span>- {{ format(totalDeductions) }}</span></div>
                 </div>
               </div>
-              <div class="mt-4 p-4 rounded-4 text-center shadow-sm" style="background:var(--sidebar-bg);color:#fff;">
+              <div class="mt-4 p-4 rounded-4 text-center shadow-sm" style="background:var(--ink,var(--sidebar-bg));color:#fff;">
                 <p class="small text-uppercase opacity-75 mb-1">Net Salary</p>
                 <h3 class="fw-bold m-0">{{ format(netPay) }}</h3>
               </div>
@@ -623,7 +1249,7 @@ const uniqueStatuses = [
 /* ============ HELPERS ============ */
 function toProperCase(str) {
     if (!str) return "N/A";
-    return str.toString().toLowerCase().replace(/\b\w/g, s => s.toUpperCase());
+    return str.toString().toLowerCase().replace(/(^|[^\w’'])(\w)/g, (m, before, ch) => before + ch.toUpperCase());
 }
 function statusGroup(s) {
     s = (s || '').toLowerCase();
@@ -651,13 +1277,6 @@ function localDateStr(d = new Date()) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-// Shift-aware "today": before 5 AM still counts as the previous day (matches getShiftDate)
-function logDateStr() {
-    const d = new Date();
-    if (d.getHours() < 5) d.setDate(d.getDate() - 1);
-    return localDateStr(d);
-}
-
 function parseSheetDate(value) {
     if (!value || value === "N/A") return null;
     if (typeof value === 'string') {
@@ -680,19 +1299,13 @@ function formatDate(date) {
 /* ============ BOOT ============ */
 document.addEventListener("DOMContentLoaded", () => {
     initDarkMode();
+    initPalette();
     initApp();
 
     document.querySelectorAll('[data-view]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); showView(a.dataset.view); }));
     $("navLogs").addEventListener("click", () => { showLogs(); bootstrap.Modal.getOrCreateInstance($("logsModal")).show(); closeSidebar(); });
-    if (localStorage.getItem("exclusiveTM_sbCollapsed") === "1") document.body.classList.add("sb-collapsed");
-    $("menuToggle").addEventListener("click", () => {
-        if (window.innerWidth >= 992) {
-            const collapsed = document.body.classList.toggle("sb-collapsed");
-            localStorage.setItem("exclusiveTM_sbCollapsed", collapsed ? "1" : "0");
-        } else {
-            $("sidebar").classList.toggle("open");
-        }
-    });
+    initSidebarPin();
+    $("menuToggle").addEventListener("click", () => $("sidebar").classList.toggle("open"));
     $("logoutBtn").addEventListener("click", logout);
     $("refreshBtn").addEventListener("click", () => {
         fetchTasks().then(() => {
@@ -713,6 +1326,27 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }, 30000);
 });
+
+// Pinned = menu stays open. Unpinned = icons only, opens on hover. The choice is saved.
+function initSidebarPin() {
+    const btn = $("pinBtn");
+    const apply = collapsed => {
+        document.body.classList.toggle("sb-collapsed", collapsed);
+        btn.setAttribute("aria-pressed", String(!collapsed));
+        btn.title = collapsed ? "Pin menu open" : "Unpin menu";
+        btn.setAttribute("aria-label", btn.title);
+        btn.innerHTML = `<i class="bi bi-pin-angle${collapsed ? '' : '-fill'}"></i><span class="pin-label">${collapsed ? 'Pin menu' : 'Unpin menu'}</span>`;
+    };
+    let saved = null;
+    try { saved = localStorage.getItem("exclusiveTM_sbCollapsed"); } catch (e) {}
+    apply(saved === "1");
+    btn.addEventListener("click", () => {
+        const collapsed = !document.body.classList.contains("sb-collapsed");
+        apply(collapsed);
+        try { localStorage.setItem("exclusiveTM_sbCollapsed", collapsed ? "1" : "0"); } catch (e) {}
+        btn.blur();
+    });
+}
 
 function closeSidebar() { $("sidebar").classList.remove("open"); }
 
@@ -741,7 +1375,8 @@ function enterApp() {
     checkAmzNotifState();
     filterTasks();
     updateNavCount();
-    const saved = localStorage.getItem("exclusiveTM_lastView");
+    let saved = localStorage.getItem("exclusiveTM_lastView");
+    if (saved === 'imgproc') saved = 'resizer';
     showView(saved && VIEW_TITLES[saved] && saved !== 'detail' ? saved : 'dashboard');
     requestNotificationPermission();
     setTimeout(notifyDailyOngoingTasks, 2000);
@@ -774,7 +1409,7 @@ function updateNavCount() {
 }
 
 /* ============ NAVIGATION ============ */
-const VIEW_TITLES = { dashboard:'Dashboard', tasks:'My Tasks', detail:'Task Details', imgproc:'HD Image Processor', payroll:'Payroll Calculator', drivesync:'DriveSync Pro', about:'About' };
+const VIEW_TITLES = { dashboard:'Dashboard', tasks:'My Tasks', detail:'Task Details', resizer:'Image Resizer', grab:'Amazon Images', webp:'WebP Converter', tagger:'XMP Tagger', reader:'Metadata Reader', rules:'Image Rules', docs:'Documentation', payroll:'Payroll Calculator', drivesync:'DriveSync Pro', about:'About' };
 function showView(name) {
     currentView = name;
     try { localStorage.setItem("exclusiveTM_lastView", name === 'detail' ? 'tasks' : name); } catch (e) {}
@@ -785,7 +1420,6 @@ function showView(name) {
     $("pageTitle").textContent = VIEW_TITLES[name] || '';
     closeSidebar();
     if (name === 'dashboard') renderDashboard();
-    if (name === 'imgproc') openImageProcessor();
     window.scrollTo(0, 0);
 }
 function showHome() { showView('dashboard'); }
@@ -801,6 +1435,22 @@ function initDarkMode() {
     }
     applyTheme((localStorage.getItem("exclusiveTM_theme") || "light") === "dark");
     btn.addEventListener("click", () => applyTheme(document.documentElement.getAttribute('data-bs-theme') !== 'dark'));
+}
+
+function initPalette() {
+    const swatches = document.querySelectorAll('[data-palette-choice]');
+    function apply(name) {
+        if (![...swatches].some(b => b.dataset.paletteChoice === name)) name = 'default';
+        if (name === 'default') document.documentElement.removeAttribute('data-palette');
+        else document.documentElement.setAttribute('data-palette', name);
+        swatches.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.paletteChoice === name)));
+        try { localStorage.setItem("exclusiveTM_palette", name); } catch (e) {}
+        if (currentView === 'dashboard' && currentAgent()) renderDashboard();
+    }
+    let saved = null;
+    try { saved = localStorage.getItem("exclusiveTM_palette"); } catch (e) {}
+    apply(saved || 'default');
+    swatches.forEach(b => b.addEventListener('click', () => apply(b.dataset.paletteChoice)));
 }
 
 /* ============ CLOUD SYNC (GOOGLE SHEETS) ============ */
@@ -832,7 +1482,7 @@ const AMZ_BRANDS = ["Bumbleride", "SafetyShirtz", "Superga"];
 const AMZ_TASK = "Amazon Notif";
 
 function checkAmzNotifState() {
-    const dateStr = logDateStr();
+    const dateStr = localDateStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
     const allExist = AMZ_BRANDS.every(brand => logs.some(l => l.date === dateStr && l.task === AMZ_TASK && l.brand === brand));
     const btn = $("amzNotifToggleBtn");
@@ -843,7 +1493,7 @@ function checkAmzNotifState() {
 
 function toggleAmazonNotifs() {
     const isCurrentlyOn = $("amzNotifToggleBtn").dataset.state === "on";
-    const dateStr = logDateStr();
+    const dateStr = localDateStr();
     let logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
 
     if (!isCurrentlyOn) {
@@ -904,7 +1554,7 @@ function notifyDailyOngoingTasks() {
 function notifyUrgentUnworkedTasks() {
     const me = currentAgent();
     if (!me) return;
-    const todayStr = logDateStr();
+    const todayStr = localDateStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
 
     const urgentUnworked = tasks.filter(t => {
@@ -1127,7 +1777,7 @@ function renderDashboard() {
             scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: grid }, ticks: { precision: 0 } } } }
     });
 
-    const todayStr = logDateStr();
+    const todayStr = localDateStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
     const isLogged = t => logs.some(l => l.date === todayStr && l.task === t["Task Name"] && l.folder === (t["Folder Name"] || "").toLowerCase());
     attentionTasks = all.filter(t => !['done', 'cancelled'].includes(statusGroup(t["Status"])) && ['urgent', 'high'].includes(priorityInfo(t["Priority"]).key))
@@ -1157,10 +1807,23 @@ function renderDashboard() {
 
 /* ============ TASK LIST ============ */
 function setupStatusFilters() {
-    let html = `<div class="chip active" data-value="all">All status</div>`;
-    uniqueStatuses.forEach(opt => { html += `<div class="chip" data-value="${esc(opt)}">${esc(toProperCase(opt))}</div>`; });
-    $("statusFilters").innerHTML = html;
-    $("statusFilters").querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => toggleFilter(c.dataset.value)));
+    $("statusFilters").addEventListener('click', e => {
+        const chip = e.target.closest('.chip');
+        if (chip) toggleFilter(chip.dataset.value);
+    });
+}
+// Buttons come from the statuses in your own tasks, so new sheet statuses appear automatically
+function renderStatusFilters() {
+    const mine = myTasks();
+    const counts = new Map();
+    mine.forEach(t => { const k = String(t["Status"] || "").toLowerCase(); counts.set(k, (counts.get(k) || 0) + 1); });
+    selectedStatuses.forEach(k => { if (k !== 'all' && !counts.has(k)) counts.set(k, 0); });
+    const rank = k => { const i = uniqueStatuses.indexOf(k); return i < 0 ? uniqueStatuses.length : i; };
+    const keys = [...counts.keys()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+    const chip = (key, label, count, dot) =>
+        `<div class="chip ${selectedStatuses.has(key) ? 'active' : ''}" data-value="${esc(key)}">${dot}${esc(label)}<span class="chip-count">${count}</span></div>`;
+    $("statusFilters").innerHTML = chip('all', 'All status', mine.length, '') +
+        keys.map(k => chip(k, toProperCase(k), counts.get(k), `<span class="chip-dot tone-${statusTone(k)}"></span>`)).join('');
 }
 function toggleFilter(val) {
     if (val === 'all') { selectedStatuses.clear(); selectedStatuses.add('all'); }
@@ -1169,7 +1832,6 @@ function toggleFilter(val) {
         selectedStatuses.has(val) ? selectedStatuses.delete(val) : selectedStatuses.add(val);
         if (selectedStatuses.size === 0) selectedStatuses.add('all');
     }
-    document.querySelectorAll('#statusFilters .chip').forEach(btn => btn.classList.toggle('active', selectedStatuses.has(btn.dataset.value)));
     currentPage = 1;
     filterTasks();
 }
@@ -1177,6 +1839,7 @@ function toggleFilter(val) {
 function filterTasks() {
     const me = currentAgent();
     if (!me) return;
+    renderStatusFilters();
     const search = $("searchBar").value.toLowerCase();
     let filtered = myTasks();
 
@@ -1215,7 +1878,7 @@ function renderTasks(taskArray) {
     const totalPages = Math.ceil(taskArray.length / tasksPerPage);
     if (currentPage > totalPages) currentPage = totalPages;
     const start = (currentPage - 1) * tasksPerPage;
-    const todayStr = logDateStr();
+    const todayStr = localDateStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
 
     taskArray.slice(start, start + tasksPerPage).forEach(t => {
@@ -1249,7 +1912,10 @@ function renderTasks(taskArray) {
 }
 
 function renderPagination(totalPages) {
-    const pagination = $("pagination");
+    drawPagination($("paginationTop"), totalPages);
+    drawPagination($("pagination"), totalPages);
+}
+function drawPagination(pagination, totalPages) {
     pagination.innerHTML = "";
     if (totalPages <= 1) return;
     pagination.innerHTML += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" data-page="${currentPage - 1}">Prev</a></li>`;
@@ -1454,7 +2120,7 @@ function toggleLog(toggleEl) {
     const taskTitle = $("detailTitle")?.textContent?.trim() || "Unknown Task";
     const folderName = $("detailFolder")?.textContent?.trim() || "Unknown Folder";
     const task = tasks.find(t => t["Task Name"] === taskTitle && (t["Folder Name"] || "").toLowerCase() === folderName.toLowerCase());
-    const dateStr = logDateStr();
+    const dateStr = localDateStr();
     let logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
 
     if (toggleEl.checked) {
@@ -1491,7 +2157,7 @@ function checkLogToggle() {
     if (!toggle) return;
     const taskTitle = $("detailTitle")?.textContent?.trim() || "";
     const folderName = $("detailFolder")?.textContent?.trim() || "";
-    const dateStr = logDateStr();
+    const dateStr = localDateStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
     toggle.checked = logs.some(l => l.date === dateStr && l.task === taskTitle && l.folder === folderName);
     $("workingLabel").classList.toggle("on", toggle.checked);
@@ -1500,12 +2166,11 @@ function checkLogToggle() {
 (function cleanOldLogs() {
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
     if (logs.length === 0) return;
-    const today = logDateStr();
-    const kept = logs.filter(l => l.date === today);   // keep only the current shift's logs
-    if (kept.length !== logs.length) {
-        if (kept.length) localStorage.setItem("exclusiveTM_taskLogs", JSON.stringify(kept));
-        else localStorage.removeItem("exclusiveTM_taskLogs");
-        console.log("A new shift has started. Old local logs cleared.");
+
+    const todayStr = localDateStr();
+    if (logs[0].date !== todayStr) {
+        localStorage.removeItem("exclusiveTM_taskLogs");
+        console.log("A new day has started. Local logs cleared.");
     }
 })();
 
@@ -1607,85 +2272,6 @@ function showBanner(message, type = "success") {
     $("toastContainer").appendChild(el);
     new bootstrap.Toast(el, { delay: 3500 }).show();
     el.addEventListener('hidden.bs.toast', () => el.remove());
-}
-
-/* ============ IMAGE PROCESSOR ============ */
-function openImageProcessor() {
-    if ($('imgProc-variantGrid').children.length === 0) imgProc_addVariant();
-}
-function imgProc_addVariant() {
-    const grid = $('imgProc-variantGrid');
-    const div = document.createElement('div');
-    div.className = 'panel flex-fill';
-    div.style.minWidth = '300px';
-    div.innerHTML = `
-        <div class="panel-body">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <strong class="text-muted" style="font-size:12px;letter-spacing:.06em;">COLOR VARIANT</strong>
-                <button class="btn-close" style="font-size:10px;" onclick="this.closest('.panel').remove()"></button>
-            </div>
-            <label class="form-label fw-semibold text-muted" style="font-size:12px;">Color Name</label>
-            <input type="text" class="form-control mb-3 imgProc-v-color">
-            <label class="form-label fw-semibold text-muted" style="font-size:12px;">Image URLs (One per line)</label>
-            <textarea class="form-control imgProc-v-urls" rows="4" style="resize:none;font-size:13px;font-family:monospace;"></textarea>
-        </div>`;
-    grid.appendChild(div);
-}
-const imgProc_wait = ms => new Promise(r => setTimeout(r, ms));
-
-async function imgProc_startProcessing() {
-    const style = $('imgProc-style').value.trim();
-    const cards = document.querySelectorAll('#imgProc-variantGrid .panel');
-    const log = $('imgProc-log');
-    const canvas = $('imgProc-canvas');
-    const ctx = canvas.getContext('2d');
-    const size = 2000; canvas.width = size; canvas.height = size;
-
-    if (!style) return alert("Please enter a Global Style Name.");
-    log.innerHTML = "<div class='text-primary fw-bold mb-2'>Starting batch process…</div>";
-
-    for (const c of cards) {
-        const color = c.querySelector('.imgProc-v-color').value.trim().replace(/\s+/g, '_');
-        const urls = c.querySelector('.imgProc-v-urls').value.split('\n').filter(u => u.trim() !== '');
-        if (!color || urls.length === 0) continue;
-        let num = 1;
-        for (const url of urls) {
-            log.innerHTML += `<div class="mb-1 text-muted">&gt; Processing ${esc(color)} #${num}…</div>`;
-            log.scrollTop = log.scrollHeight;
-            try {
-                const blob = await imgProc_processImage(url.trim(), ctx, size);
-                if (blob) {
-                    const a = document.createElement('a');
-                    a.href = URL.createObjectURL(blob);
-                    a.download = `${style}_${color}_${num}.jpg`;
-                    a.click();
-                    log.innerHTML += `<div class="mb-1 text-success">&gt; ✅ Saved: ${esc(style)}_${esc(color)}_${num}.jpg</div>`;
-                } else {
-                    log.innerHTML += `<div class="mb-1 text-danger">&gt; ❌ Failed to load URL: ${esc(url)}</div>`;
-                }
-            } catch (e) { console.error(e); }
-            await imgProc_wait(500);
-            num++;
-            log.scrollTop = log.scrollHeight;
-        }
-    }
-    log.innerHTML += "<div class='text-primary fw-bold mt-2'>BATCH COMPLETE!</div>";
-    log.scrollTop = log.scrollHeight;
-}
-function imgProc_processImage(url, ctx, size) {
-    return new Promise(resolve => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size, size);
-            const scale = Math.min(size / img.width, size / img.height);
-            const w = img.width * scale, h = img.height * scale;
-            ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
-            $('imgProc-canvas').toBlob(b => resolve(b), 'image/jpeg', 0.9);
-        };
-        img.onerror = () => resolve(null);
-        img.src = url;
-    });
 }
 
 /* ============ PAYROLL (Vue) ============ */
@@ -2024,6 +2610,1227 @@ async function ds_startBulkDownload() {
         originalRender();
         renderWeekly();
     };
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/exifreader@4/dist/exif-reader.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>window.Studio = { go: name => showView(name) };</script>
+
+<!-- ============================================================
+     IMAGE RESIZER + AMAZON IMAGE GRABBER
+     ============================================================ -->
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const Studio=window.Studio;
+
+let items=[],uid=0,busy=false;
+const inClaude=!!(window.claude&&window.claude.use);
+const dl=inClaude?window.claude.use('downloads'):Promise.resolve(null);
+
+const say=(t,c='')=>{
+  $('status').textContent=t;
+  $('status').className=c;
+  const m=t.match(/^(?:Reading|Processing) (\d+) of (\d+)/);
+  $('bar').hidden=!m;
+  if(m) $('bar').firstChild.style.width=100*m[1]/m[2]+'%';
+};
+
+const activeView=()=>document.querySelector('.view.active')?.id;
+const acceptsDrop=()=>['view-resizer'].includes(activeView());
+
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+const decode=f=>createImageBitmap(f,{imageOrientation:'from-image'});
+
+/* find product bounds and how white the photo's border is, on a small copy */
+function analyse(bm){
+  const k=Math.min(1,600/Math.max(bm.width,bm.height));
+  const w=Math.max(1,Math.round(bm.width*k)),h=Math.max(1,Math.round(bm.height*k));
+  const c=mk(w,h),x=c.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bm,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data;
+  let l=w,t=h,r=-1,b=-1,edge=0,white=0;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const p=(j*w+i)*4,m=Math.min(d[p],d[p+1],d[p+2]);
+    if(i<2||j<2||i>=w-2||j>=h-2){edge++;if(m>=250)white++;}
+    if(m<245){if(i<l)l=i;if(i>r)r=i;if(j<t)t=j;if(j>b)b=j;}
+  }
+  const full={x:0,y:0,w:bm.width,h:bm.height};
+  let box=full;
+  if(r>=0){
+    const sx=bm.width/w,sy=bm.height/h;
+    const X=Math.max(0,Math.floor((l-1)*sx)),Y=Math.max(0,Math.floor((t-1)*sy));
+    box={x:X,y:Y,w:Math.min(bm.width,Math.ceil((r+2)*sx))-X,h:Math.min(bm.height,Math.ceil((b+2)*sy))-Y};
+  }
+  return {w:bm.width,h:bm.height,box,white:white/edge>.98,blank:r<0};
+}
+
+/* white mask: pixels close to the edge colour AND connected to the edge */
+function whiteMask(src,tol){
+  const w=src.width,h=src.height,c=mk(w,h),x=c.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(src,0,0);
+  const img=x.getImageData(0,0,w,h),d=img.data,n=w*h,border=[];
+  for(let i=0;i<w;i++)border.push(i,n-w+i);
+  for(let j=1;j<h-1;j++)border.push(j*w,j*w+w-1);
+  const ref=[0,1,2].map(k=>border.map(p=>d[p*4+k]).sort((a,b)=>a-b)[border.length>>1]);
+  const seen=new Uint8Array(n),stack=new Int32Array(n);
+  let top=0,count=0;
+  const visit=p=>{
+    if(seen[p])return;
+    const q=p*4;
+    if(Math.max(Math.abs(d[q]-ref[0]),Math.abs(d[q+1]-ref[1]),Math.abs(d[q+2]-ref[2]))>tol)return;
+    seen[p]=1;stack[top++]=p;
+  };
+  border.forEach(visit);
+  while(top){
+    const p=stack[--top],i=p%w;
+    count++;
+    if(i)visit(p-1);
+    if(i<w-1)visit(p+1);
+    if(p>=w)visit(p-w);
+    if(p<n-w)visit(p+w);
+  }
+  for(let p=0;p<n;p++){const q=p*4;d[q]=d[q+1]=d[q+2]=255;d[q+3]=seen[p]?255:0;}
+  x.putImageData(img,0,0);
+  return{mask:c,share:count/n};
+}
+
+let allWhite=false;
+const isWhite=it=>it.wb??allWhite;
+
+function view(it){
+  if(!isWhite(it))return{a:it.a,img:it.preview};
+  const tol=+$('tol').value;
+  if(it.cache?.tol!==tol){
+    const m=whiteMask(it.preview,tol),c=mk(it.preview.width,it.preview.height),x=c.getContext('2d');
+    x.drawImage(it.preview,0,0);x.drawImage(m.mask,0,0);
+    const a=analyse(c),k=1/it.pk,b=a.box,X=Math.floor(b.x*k),Y=Math.floor(b.y*k);
+    it.cache={tol,img:c,mask:m.mask,share:m.share,
+      a:{...a,w:it.a.w,h:it.a.h,box:{x:X,y:Y,w:Math.min(it.a.w-X,Math.ceil(b.w*k)),h:Math.min(it.a.h-Y,Math.ceil(b.h*k))}}};
+  }
+  return it.cache;
+}
+
+function opts(){
+  return{
+    size:+$('size').value,
+    trim:$('frame').value==='trim',
+    fill:+$('fill').value/100,
+    noup:$('noup').checked,
+    fmt:$('fmt').value,
+    q:+$('q').value/100
+  };
+}
+
+/* one uniform scale for both axes, so nothing is ever stretched */
+function place(a,o){
+  const s=o.trim?a.box:{x:0,y:0,w:a.w,h:a.h};
+  let k=o.size*o.fill/Math.max(s.w,s.h);
+  if(o.noup)k=Math.min(k,1);
+  const w=s.w*k,h=s.h*k;
+  return{s,k,w,h,x:(o.size-w)/2,y:(o.size-h)/2};
+}
+
+function draw(c,img,a,o,scale){
+  const p=place(a,o),f=c.width/o.size,x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  x.imageSmoothingQuality='high';
+  x.drawImage(img,p.s.x*scale,p.s.y*scale,p.s.w*scale,p.s.h*scale,p.x*f,p.y*f,p.w*f,p.h*f);
+}
+
+const clean=s=>s.replace(/[\\/:*?"<>|\x00-\x1f]/g,'').trim();
+
+function names(){
+  const mode=$('naming').value,o=opts(),ext=o.fmt,used=new Set(),count={};
+  const asin=$('asin').value.replace(/[^a-z0-9]/gi,'').toUpperCase();
+  return items.map(it=>{
+    const base=clean(it.name.replace(/\.[^.]+$/,''))||'image';
+    let stem=`${base}_${o.size}x${o.size}`,over=false;
+    if(mode!=='keep'){
+      const id=mode==='asin'?(asin||'ASIN'):(base.split(/[ _\-.(]+/)[0].replace(/[^a-z0-9]/gi,'')||'ID');
+      const n=count[id]=(count[id]||0)+1;
+      over=n>9;
+      stem=over?`${id}.EXTRA${n-9}`:`${id}.${n===1?'MAIN':'PT0'+(n-1)}`;
+    }
+    let name=`${stem}.${ext}`,i=2;
+    while(used.has(name.toLowerCase()))name=`${stem}_${i++}.${ext}`;
+    used.add(name.toLowerCase());
+    return{name,over};
+  });
+}
+
+function chip(t,c){const s=document.createElement('span');s.className='ls-chip '+c;s.textContent=t;return s;}
+function btn(t,label,fn,off){
+  const b=document.createElement('button');
+  b.className='ls-small';b.textContent=t;b.setAttribute('aria-label',label);
+  b.disabled=!!off;b.onclick=fn;return b;
+}
+
+function render(){
+  const o=opts(),n=names(),g=$('grid');
+  g.textContent='';
+  items.forEach((it,i)=>{
+    const card=document.createElement('article');card.className='ls-card';
+    const v=view(it),on=isWhite(it);
+    const c=mk(440,440);draw(c,v.img,v.a,o,it.pk);
+    const p=place(v.a,o);
+
+    const nm=document.createElement('div');nm.className='name';nm.textContent=n[i].name;
+    const meta=document.createElement('div');meta.className='meta';
+    meta.textContent=`from ${it.a.w}×${it.a.h}${it.sample?' · example':''}`;
+
+    const ch=document.createElement('div');ch.className='chips';
+    const cover=Math.max(v.a.box.w,v.a.box.h)*p.k/o.size;
+    if(on)ch.append(v.share<.03||v.share>.97?chip('Check whitening','warn'):chip('Background whitened','ok'));
+    if(v.a.blank)ch.append(chip('Looks blank','bad'));
+    else if(!v.a.white)ch.append(chip('Photo background not white','bad'));
+    else ch.append(chip(`Product fill ~${Math.min(100,Math.round(cover*100))}%`,cover>=.85?'ok':'warn'));
+    if(p.k>1.01)ch.append(chip(`Enlarged ${p.k.toFixed(1)}×`,p.k>1.5?'warn':'ok'));
+    if(n[i].over)ch.append(chip('Over 9 per product','bad'));
+
+    const r=document.createElement('div');r.className='actions';
+    const shot=document.createElement('div');shot.className='shot';shot.append(c);
+    const body=document.createElement('div');body.className='body';body.append(nm,meta,ch);
+
+    r.append(
+      btn('Download','Download '+n[i].name,()=>one(it)),
+      btn('←','Move earlier',()=>move(i,-1),!i),
+      btn('→','Move later',()=>move(i,1),i===items.length-1),
+      btn('✕','Remove image',()=>{items.splice(i,1);render();})
+    );
+
+    const t=btn(on?'White background: On':'White background: Off','Toggle white background for '+n[i].name,()=>{
+      it.wb=!on;settings();
+    });
+    t.classList.add('wide');
+    t.setAttribute('aria-pressed',on);
+    r.prepend(t);
+    r.children[1].classList.add('grow','primary');
+    r.firstChild.classList.remove('grow','primary');
+
+    card.append(shot,body,r);
+    g.append(card);
+  });
+
+  const real=items.filter(i=>!i.sample).length;
+  $('count').textContent=real?`${real} image${real>1?'s':''}`:items.length?'Example image':'No images yet';
+  $('summary').textContent=items.length?`Output ${o.size} × ${o.size} px, ${o.fmt.toUpperCase()}`:'Add images to begin';
+  $('zip').disabled=$('clear').disabled=!items.length||busy;
+}
+
+function move(i,d){[items[i],items[i+d]]=[items[i+d],items[i]];render();}
+
+async function makeItem(file){
+  const bm=await decode(file),a=analyse(bm),pk=Math.min(1,900/Math.max(bm.width,bm.height));
+  const pv=mk(Math.max(1,Math.round(bm.width*pk)),Math.max(1,Math.round(bm.height*pk)));
+  pv.getContext('2d').drawImage(bm,0,0,pv.width,pv.height);
+  bm.close();
+  return{id:++uid,file,name:file.name,a,preview:pv,pk:pv.width/a.w};
+}
+
+let queue=Promise.resolve();
+
+function add(list){
+  const all=[...list];
+  const ok=all.filter(f=>/\.(jpe?g|png|webp)$/i.test(f.name))
+    .sort((a,b)=>(a.webkitRelativePath||a.name).localeCompare(b.webkitRelativePath||b.name,undefined,{numeric:true}));
+  const skipped=all.length-ok.length;
+
+  queue=queue.then(async()=>{
+    if(ok.length)items=items.filter(i=>!i.sample);
+    const failed=[];
+    for(let i=0;i<ok.length;i++){
+      say(`Reading ${i+1} of ${ok.length}…`);
+      try{items.push(await makeItem(ok[i]));}catch{failed.push(ok[i].name);}
+      if(i%12===11)render();
+    }
+    render();
+    const m=[`Added ${ok.length-failed.length} image(s).`];
+    if(skipped)m.push(`Skipped ${skipped} unsupported file(s).`);
+    if(failed.length)m.push(`Could not open: ${failed.join(', ')}`);
+    say(m.join(' '),failed.length?'bad':'');
+  });
+}
+
+async function output(it){
+  const o=opts(),bm=await decode(it.file),c=mk(o.size,o.size);
+  const v=view(it);
+  let src=bm;
+  if(isWhite(it)){
+    src=mk(bm.width,bm.height);
+    const x=src.getContext('2d');
+    x.drawImage(bm,0,0);
+    x.drawImage(v.mask,0,0,bm.width,bm.height);
+  }
+  draw(c,src,v.a,o,bm.width/it.a.w);
+  bm.close();
+  if(src!==bm)src.width=src.height=0;
+  const type=o.fmt==='png'?'image/png':'image/jpeg';
+  const blob=await new Promise(r=>c.toBlob(r,type,o.q));
+  c.width=c.height=0;
+  if(!blob)throw new Error('The browser could not create the image');
+  return blob;
+}
+
+async function save(blob,filename){
+  if(inClaude){
+    const d=await dl;
+    if(!d)throw new Error('Downloads are unavailable in this view. Open the page in a browser while signed in.');
+    await d.save({filename,data:blob});
+  }else{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=filename;
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  }
+}
+
+const fail=e=>say(e&&e.code==='declined'?'Download cancelled.':'Download failed: '+(e&&e.message||'unknown error'),'bad');
+const big=b=>b.size>1e7?' It is over 10 MB, so use JPG or a lower quality.':'';
+
+async function one(it){
+  if(busy)return;
+  try{
+    const name=names()[items.indexOf(it)].name,b=await output(it);
+    await save(b,name);
+    say(`Saved ${name}.${big(b)}`);
+  }catch(e){fail(e);}
+}
+
+/* ZIP without compression (images are already compressed) */
+const T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
+const crc=u=>{let c=~0;for(let i=0;i<u.length;i++)c=T[(c^u[i])&255]^(c>>>8);return~c>>>0;};
+const le=(...v)=>{const out=[];for(const[n,b]of v)for(let i=0;i<b;i++)out.push(n>>>(8*i)&255);return new Uint8Array(out);};
+
+function zipper(){
+  const parts=[],dir=[];
+  let off=0;
+  return{
+    async add(name,blob){
+      const nb=new TextEncoder().encode(name),c=crc(new Uint8Array(await blob.arrayBuffer())),s=blob.size;
+      const h=le([0x04034b50,4],[20,2],[0x800,2],[0,2],[0,2],[33,2],[c,4],[s,4],[s,4],[nb.length,2],[0,2]);
+      dir.push(le([0x02014b50,4],[20,2],[20,2],[0x800,2],[0,2],[0,2],[33,2],[c,4],[s,4],[s,4],[nb.length,2],[0,2],[0,2],[0,2],[0,2],[0,4],[off,4]),nb);
+      parts.push(h,nb,blob);
+      off+=h.length+nb.length+s;
+    },
+    done(count){
+      const len=dir.reduce((a,b)=>a+b.length,0);
+      return new Blob([...parts,...dir,le([0x06054b50,4],[0,2],[0,2],[count,2],[count,2],[len,4],[off,4],[0,2])],{type:'application/zip'});
+    }
+  };
+}
+
+$('zip').onclick=async()=>{
+  if(busy||!items.length)return;
+  if($('naming').value==='asin'&&!$('asin').value.trim()){
+    say('Enter the ASIN or product ID first.','bad');
+    $('asin').focus();
+    return;
+  }
+  busy=true;render();
+  try{
+    const list=[...items],n=names(),z=zipper();
+    let over=0;
+    for(let i=0;i<list.length;i++){
+      say(`Processing ${i+1} of ${list.length}…`);
+      const b=await output(list[i]);
+      if(b.size>1e7)over++;
+      await z.add(n[i].name,b);
+    }
+    const zb=z.done(list.length),zn=`listing-images-${$('size').value}.zip`;
+    say('Saving the ZIP…');
+    await save(zb,zn);
+    say(`Saved ${zn} with ${list.length} image(s).${over?` ${over} are over 10 MB; use JPG or a lower quality.`:''}`);
+  }catch(e){fail(e);}
+  busy=false;render();
+};
+
+$('pick').onclick=()=>$('files').click();
+$('pickdir').onclick=()=>$('dir').click();
+for(const id of ['files','dir'])$(id).onchange=e=>{add(e.target.files);e.target.value='';};
+$('clear').onclick=()=>{items=[];say('');render();};
+
+async function walk(entry,out){
+  if(entry.isFile)out.push(await new Promise((r,j)=>entry.file(r,j)));
+  else{
+    const rd=entry.createReader();
+    for(;;){
+      const b=await new Promise((r,j)=>rd.readEntries(r,j));
+      if(!b.length)break;
+      for(const e of b)await walk(e,out);
+    }
+  }
+}
+
+addEventListener('dragover',e=>{
+  if(!acceptsDrop())return;
+  e.preventDefault();
+  $('drop').classList.add('over');
+});
+addEventListener('dragleave',e=>{ if(!e.relatedTarget)$('drop').classList.remove('over'); });
+
+addEventListener('drop',async e=>{
+  if(!acceptsDrop())return;
+  e.preventDefault();
+  $('drop').classList.remove('over');
+  
+  const flat=[...e.dataTransfer.files];
+  const entries=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+  if(!entries.length){add(flat);return;}
+  try{
+    const out=[];
+    for(const en of entries)await walk(en,out);
+    add(out);
+  }catch{add(flat);}
+});
+
+$('wb').onclick=()=>{
+  allWhite=!allWhite;
+  items.forEach(i=>i.wb=null);
+  $('wb').setAttribute('aria-pressed',allWhite);
+  $('wb').textContent=`Make background white: ${allWhite?'On':'Off'}`;
+  settings();
+};
+
+$('tol').onchange=()=>settings();
+$('tol').oninput=()=>$('tolv').textContent=$('tol').value;
+
+function settings(){
+  $('tolwrap').hidden=!(allWhite||items.some(i=>i.wb));
+  $('fillv').textContent=$('fill').value+'%';
+  $('qv').textContent=$('q').value;
+  $('qwrap').hidden=$('fmt').value!=='jpg';
+
+  const m=$('naming').value;
+  $('asinwrap').hidden=m!=='asin';
+  $('namehelp').textContent =
+    m==='asin'?'The first image becomes MAIN. Use the arrows on each image to reorder.':
+    m==='group'?'The text before the first space, dash, underscore or dot is the product ID. B0ABC12345_1 and B0ABC12345_2 become MAIN and PT01.':
+    '';
+  render();
+}
+
+for(const id of ['size','frame','noup','fmt','naming'])$(id).onchange=settings;
+for(const id of ['fill','q','asin'])$(id).oninput=settings;
+$('frame').addEventListener('change',()=>{
+  $('fill').value=$('frame').value==='trim'?90:100;
+  settings();
+});
+
+/* ---------------- Amazon image grabber ---------------- */
+let links=[];
+
+function extract(text){
+  const t=text.replace(/\\\//g,'/');
+  const hi=[...t.matchAll(/"hiRes"\s*:\s*"(https:[^"]+)"/g)].map(m=>m[1]);
+  const all=hi.length?hi:(t.match(/https:\/\/(?:m\.media-amazon\.com|images-[a-z-]+\.(?:ssl-)?images-amazon\.com)\/images\/I\/[^\s"'<>()\\]+?\.(?:jpe?g|png|webp)/gi)||[]);
+  return [...new Set(all.map(u=>u.replace(/(\/images\/I\/[^./]+)\.[^/]*(\.\w+)$/,'$1$2')))].filter(u=>/^https:\/\/[^/]*(media-amazon|images-amazon)\.com\//.test(u));
+}
+
+$('find').onclick=()=>{
+  links=extract($('src').value);
+  const f=$('found');f.textContent='';
+  links.forEach(u=>{
+    const d=document.createElement('div'),a=document.createElement('a');
+    a.href=u;a.target='_blank';a.rel='noopener';a.textContent=u;
+    d.append(a);f.append(d);
+  });
+  $('copy').disabled=$('import').disabled=!links.length;
+  $('import').hidden=inClaude;
+  $('gstatus').textContent = links.length
+    ? `Found ${links.length} image(s). ${inClaude?'Open a link, save the image, then drop it into the resizer.':'Open a link to save it, or send them all to the resizer.'}`
+    : 'No Amazon image links found. Check that you copied the whole page source.';
+};
+
+$('copy').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(links.join('\n'));
+    $('gstatus').textContent='Links copied.';
+  }catch{
+    const r=document.createRange();
+    r.selectNodeContents($('found'));
+    getSelection().removeAllRanges();
+    getSelection().addRange(r);
+    $('gstatus').textContent='Links selected. Press Ctrl+C or ⌘C to copy.';
+  }
+};
+
+$('import').onclick=async()=>{
+  const got=[];let bad=0;
+  $('gstatus').textContent='Downloading…';
+  for(const u of links){
+    try{
+      const r=await fetch(u);
+      if(!r.ok)throw 0;
+      got.push(new File([await r.blob()],u.split('/').pop()));
+    }catch{bad++;}
+  }
+  if(got.length){add(got);Studio.go('resizer');}
+  $('gstatus').textContent=bad?`${bad} image(s) were blocked. Open those links and save them by hand.`:'Sent to the resizer.';
+};
+
+/* ---------------- example photo so settings have something to act on ---------------- */
+(async()=>{
+  const c=mk(1600,1000),x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,1600,1000);
+  x.fillStyle='#2f6f62';x.beginPath();x.roundRect(640,300,320,560,60);x.fill();
+  x.fillStyle='#1d2630';x.fillRect(720,180,160,130);
+  x.fillStyle='#e9e2cf';x.fillRect(640,480,320,200);
+  x.fillStyle='#1d2630';x.font='700 54px sans-serif';x.textAlign='center';x.fillText('EXAMPLE',800,600);
+  const f=new File([await new Promise(r=>c.toBlob(r,'image/png'))],'example-bottle.png');
+  const it=await makeItem(f);
+  it.sample=true;
+  if(!items.length){items=[it];render();}
+})();
+
+settings();
+})();
+</script>
+
+<!-- ============================================================
+     WEBP CONVERTER
+     ============================================================ -->
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+
+let items=[],fmt='jpg',running=false,version=0,timer;
+const dl=window.claude?.use?window.claude.use('downloads'):Promise.resolve(undefined);
+
+const size=n=>n<1048576?(n/1024).toFixed(n&&n<10240?1:0)+' KB':(n/1048576).toFixed(2)+' MB';
+const say=(t,bad)=>{ $('wp-msg').textContent=t; $('wp-msg').className='msg'+(bad?' bad':''); };
+
+async function inspect(f){
+  const b=new Uint8Array(await f.slice(0,32).arrayBuffer());
+  const s=(a,z)=>String.fromCharCode(...b.slice(a,z));
+  if(s(0,4)!=='RIFF'||s(8,12)!=='WEBP')return null;
+  return {animated:s(12,16)==='VP8X'&&!!(b[20]&2)};
+}
+
+async function add(files){
+  let skipped=0;
+  for(const f of files){
+    const info=await inspect(f).catch(()=>null);
+    if(!info){skipped++;continue;}
+    const it={
+      file:f,
+      name:f.name||'image.webp',
+      animated:info.animated,
+      url:URL.createObjectURL(f),
+      out:null,v:-1,error:''
+    };
+    it.el=row(it);
+    items.push(it);
+    $('wp-list').append(it.el);
+    paint(it);
+  }
+  say(skipped?`Skipped ${skipped} file${skipped>1?'s':''} that ${skipped>1?'are':'is'} not WebP.`:'',skipped>0);
+  summary();
+  run();
+}
+
+function row(it){
+  const li=document.createElement('li');
+  li.className='wp-item';
+  li.innerHTML='<div class="thumb"><img alt=""></div>'+
+    '<div style="min-width:0"><div class="wp-name"></div><div class="wp-meta"></div></div>'+
+    '<div class="acts"><button class="ls-small get">Download</button><button class="ls-small del" aria-label="Remove">✕</button></div>';
+  li.querySelector('img').src=it.url;
+  li.querySelector('.get').onclick=()=>save(it.out,outName(it));
+  li.querySelector('.del').onclick=()=>{
+    URL.revokeObjectURL(it.url);
+    items=items.filter(x=>x!==it);
+    li.remove();
+    summary();
+  };
+  return li;
+}
+
+const outName=it=>it.name.replace(/\.[^.]*$/,'')+'.'+it.outFmt;
+
+function paint(it){
+  const m=it.el.querySelector('.wp-meta');
+  const done=it.v===version&&it.out;
+  it.el.querySelector('.wp-name').textContent=done?outName(it):it.name;
+  it.el.querySelector('.wp-name').title=it.name;
+  it.el.querySelector('.get').disabled=!done;
+
+  m.textContent='';
+  const put=(t,c,tag='span')=>{
+    const e=document.createElement(tag);
+    e.textContent=t;
+    if(c)e.className=c;
+    m.append(e);
+  };
+
+  if(it.v===version&&it.error)put(it.error,'err');
+  else if(done){
+    const d=Math.round((it.out.size/it.file.size-1)*100);
+    put(`${it.w}×${it.h} · ${size(it.file.size)} → ${size(it.out.size)} `);
+    put(d>0?`+${d}%`:`${d}%`,d>0?'up':'',d>0?'span':'b');
+    if(it.animated)put(' · animated: first frame only');
+  }else put(`${size(it.file.size)} · converting…`);
+}
+
+async function convert(it,f,q,bg){
+  const img=new Image();
+  img.src=it.url;
+  await img.decode();
+  const c=document.createElement('canvas');
+  c.width=img.naturalWidth;
+  c.height=img.naturalHeight;
+  const x=c.getContext('2d');
+  if(f==='jpg'){x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);}
+  x.drawImage(img,0,0);
+  const blob=await new Promise(r=>c.toBlob(r,f==='jpg'?'image/jpeg':'image/png',q));
+  if(!blob)throw new Error('too large');
+  const out={blob,w:c.width,h:c.height};
+  c.width=c.height=0;
+  return out;
+}
+
+async function run(){
+  if(running)return;
+  running=true;
+  let it;
+  while((it=items.find(i=>i.v!==version))){
+    const v=version,f=fmt;
+    try{
+      const r=await convert(it,f,$('wp-quality').value/100,$('wp-bg').value);
+      if(v!==version)continue;
+      Object.assign(it,{out:r.blob,w:r.w,h:r.h,outFmt:f,error:''});
+    }catch{
+      if(v!==version)continue;
+      it.out=null;
+      it.error='Could not convert. The file may be damaged or too large for this browser.';
+    }
+    it.v=v;
+    paint(it);
+    summary();
+  }
+  running=false;
+  summary();
+}
+
+function summary(){
+  const ok=items.filter(i=>i.v===version&&i.out);
+  const pending=items.some(i=>i.v!==version);
+  $('wp-count').textContent=`${ok.length} of ${items.length}`;
+  $('wp-in').textContent=size(items.reduce((a,i)=>a+i.file.size,0));
+  $('wp-out').textContent=size(ok.reduce((a,i)=>a+i.out.size,0));
+  $('wp-zip').disabled=pending||!ok.length;
+  $('wp-clear').disabled=!items.length;
+  $('wp-prog').hidden=!pending;
+  $('wp-prog').value=items.length?items.filter(i=>i.v===version).length/items.length:0;
+}
+
+function reconvert(){
+  version++;
+  items.forEach(paint);
+  summary();
+  clearTimeout(timer);
+  timer=setTimeout(run,200);
+}
+
+async function save(data,filename){
+  const d=await dl;
+  try{
+    if(d)await d.save({filename,data});
+    else if(d===undefined){
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(data);
+      a.download=filename;
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    }else{
+      return say('Downloads are not available in this view. Open the page in a desktop browser while signed in.',true);
+    }
+    say(`Saved ${filename}`);
+  }catch(e){
+    say(
+      e.code==='declined'?'Download cancelled.':
+      e.code==='rate_limited'?'A download prompt is already open. Finish it, then try again.':
+      `Could not save ${filename}. ${e.message||''}`,true
+    );
+  }
+}
+
+$('wp-zip').onclick=async()=>{
+  if(!window.JSZip)return say('The ZIP tool did not load. Reload the page, or download files one at a time.',true);
+  $('wp-zip').disabled=true;
+  say('Building ZIP…');
+  try{
+    const z=new JSZip(),used=new Set();
+    for(const it of items.filter(i=>i.v===version&&i.out)){
+      let n=outName(it),k=2;
+      while(used.has(n.toLowerCase()))n=outName(it).replace(/(\.\w+)$/,` (${k++})$1`);
+      used.add(n.toLowerCase());
+      z.file(n,it.out);
+    }
+    await save(await z.generateAsync({type:'blob',compression:'STORE'}),`converted-${fmt}.zip`);
+  }catch{
+    say('Could not build the ZIP. Try fewer files at once.',true);
+  }
+  summary();
+};
+
+function setFmt(f){
+  fmt=f;
+  document.querySelectorAll('[data-fmt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fmt===f)));
+  $('wp-jpgopts').hidden=f!=='jpg';
+  $('wp-fmthint').textContent=f==='jpg'
+    ?'Smaller files, best for photos. No transparency.'
+    :'Keeps transparency. Files are often larger.';
+}
+
+document.querySelectorAll('[data-fmt]').forEach(b=>{
+  b.onclick=()=>{ if(b.dataset.fmt!==fmt){ setFmt(b.dataset.fmt); reconvert(); } };
+});
+
+$('wp-quality').oninput=()=>{ $('wp-qout').textContent=$('wp-quality').value+'%'; reconvert(); };
+$('wp-bg').oninput=reconvert;
+$('wp-pick').onclick=()=>$('wp-file').click();
+$('wp-file').onchange=e=>{ add([...e.target.files]); e.target.value=''; };
+$('wp-clear').onclick=()=>{
+  items.forEach(i=>URL.revokeObjectURL(i.url));
+  items=[];
+  $('wp-list').textContent='';
+  say('');
+  summary();
+};
+
+$('wp-sample').onclick=async()=>{
+  const made=[];
+  const defs=[
+    ['sample-sunset','#f2994a','#6a3093',false],
+    ['sample-lagoon','#11998e','#38ef7d',false],
+    ['sample-transparent-badge','#2f4bdb','#56ccf2',true]
+  ];
+  for(const [n,a,b,clear] of defs){
+    const c=document.createElement('canvas');
+    c.width=800;c.height=600;
+    const x=c.getContext('2d');
+    const g=x.createLinearGradient(0,0,800,600);
+    g.addColorStop(0,a);g.addColorStop(1,b);
+    x.fillStyle=g;
+    if(clear){x.beginPath();x.arc(400,300,240,0,7);x.fill();}
+    else x.fillRect(0,0,800,600);
+    const blob=await new Promise(r=>c.toBlob(r,'image/webp',.9));
+    if(blob?.type!=='image/webp')return say('This browser cannot create WebP samples. Add your own files instead.',true);
+    made.push(new File([blob],n+'.webp',{type:'image/webp'}));
+  }
+  add(made);
+};
+
+/* drop + paste — only while the converter view is open */
+const drop=$('wp-drop');
+const active=()=>document.querySelector('.view.active')?.id==='view-webp';
+
+addEventListener('dragover',e=>{
+  if(!active())return;
+  e.preventDefault();
+  drop.classList.add('over');
+});
+addEventListener('dragleave',e=>{ if(!e.relatedTarget)drop.classList.remove('over'); });
+addEventListener('drop',e=>{
+  if(!active())return;
+  e.preventDefault();
+  drop.classList.remove('over');
+  add([...e.dataTransfer.files]);
+});
+addEventListener('paste',e=>{
+  if(!active())return;
+  const f=[...e.clipboardData.files];
+  if(f.length)add(f);
+});
+
+setFmt('jpg');
+summary();
+})();
+</script>
+
+<!-- ============================================================
+     XMP TAGGER
+     ============================================================ -->
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+
+const dropZone=$('tg-drop');
+const fileInput=$('tg-file');
+const results=$('tg-results');
+const list=$('tg-list');
+let processedFiles=[];
+
+dropZone.addEventListener('dragover',e=>{e.preventDefault();dropZone.classList.add('over');});
+dropZone.addEventListener('dragleave',()=>dropZone.classList.remove('over'));
+dropZone.addEventListener('drop',e=>{
+  e.preventDefault();
+  dropZone.classList.remove('over');
+  processTaggerFiles(e.dataTransfer.files);
+});
+dropZone.addEventListener('click',()=>fileInput.click());
+dropZone.addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput.click();}
+});
+fileInput.addEventListener('change',e=>processTaggerFiles(e.target.files));
+
+$('tg-download').addEventListener('click',()=>{
+  processedFiles.forEach((file,index)=>{
+    setTimeout(()=>{
+      const a=document.createElement('a');
+      a.href=file.url;
+      a.download=file.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    },index*300);
+  });
+});
+
+function processTaggerFiles(files){
+  if(!files||!files.length)return;
+  results.hidden=false;
+
+  Array.from(files).forEach(file=>{
+    if(file.type!=="image/jpeg"&&file.type!=="image/png"){
+      alert(`Skipped ${file.name}. Only JPEGs and PNGs are supported by the Tagger.`);
+      return;
+    }
+
+    const reader=new FileReader();
+    reader.onload=function(e){
+      try{
+        const originalArrayBuffer=e.target.result;
+        let newBytes,mimeType;
+
+        if(file.type==="image/jpeg"){
+          newBytes=safelyMergeXmpIntoJpeg(originalArrayBuffer);
+          mimeType="image/jpeg";
+        }else{
+          newBytes=safelyMergeXmpIntoPng(originalArrayBuffer);
+          mimeType="image/png";
+        }
+
+        const blob=new Blob([newBytes],{type:mimeType});
+        const dataUrl=URL.createObjectURL(blob);
+        const newName=`amazon_ready_${file.name}`;
+
+        processedFiles.push({name:newName,url:dataUrl});
+        addTaggerList(newName);
+      }catch(err){
+        console.error(`Error processing ${file.name}:`,err);
+        alert(`Failed to process ${file.name}. Ensure it's a valid image file.`);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+const keyword="contains-synthetic-performer";
+
+function generateFreshXmp(){
+  return `<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Listing Studio XMP Writer">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/">
+   <dc:subject>
+    <rdf:Bag>
+     <rdf:li>${keyword}</rdf:li>
+    </rdf:Bag>
+   </dc:subject>
+   <dc:description>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">${keyword}</rdf:li>
+    </rdf:Alt>
+   </dc:description>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+<?xpacket end="w"?>`;
+}
+
+function safelyInjectXml(existingXmpString){
+  if(existingXmpString.includes(keyword)){
+    return existingXmpString;
+  }else if(existingXmpString.includes("</rdf:RDF>")){
+    const block=`\n  <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/">\n   <dc:subject>\n    <rdf:Bag>\n     <rdf:li>${keyword}</rdf:li>\n    </rdf:Bag>\n   </dc:subject>\n   <dc:description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">${keyword}</rdf:li>\n    </rdf:Alt>\n   </dc:description>\n  </rdf:Description>\n `;
+    return existingXmpString.replace("</rdf:RDF>",block+"</rdf:RDF>");
+  }
+  return generateFreshXmp();
+}
+
+function safelyMergeXmpIntoJpeg(arrayBuffer){
+  const originalBytes=new Uint8Array(arrayBuffer);
+  if(originalBytes[0]!==0xFF||originalBytes[1]!==0xD8)throw new Error("Invalid JPEG");
+
+  let offset=2;
+  const segments=[];
+  let existingXmpString=null;
+  const xmpHeaderBytes=new TextEncoder().encode("http://ns.adobe.com/xap/1.0/\0");
+
+  while(offset<originalBytes.length){
+    if(originalBytes[offset]!==0xFF)break;
+    const marker=originalBytes[offset+1];
+    if(marker===0xDA||marker===0xD9){
+      segments.push({marker,data:originalBytes.subarray(offset)});
+      break;
+    }
+    const length=(originalBytes[offset+2]<<8)|originalBytes[offset+3];
+    const segmentData=originalBytes.subarray(offset,offset+2+length);
+
+    let isXmp=marker===0xE1&&length>xmpHeaderBytes.length+2;
+    if(isXmp){
+      for(let i=0;i<xmpHeaderBytes.length;i++){
+        if(segmentData[4+i]!==xmpHeaderBytes[i]){isXmp=false;break;}
+      }
+    }
+
+    if(isXmp&&!existingXmpString){
+      existingXmpString=new TextDecoder().decode(segmentData.subarray(4+xmpHeaderBytes.length));
+    }else{
+      segments.push({marker,data:segmentData});
+    }
+    offset+=2+length;
+  }
+
+  const finalXmpString=existingXmpString?safelyInjectXml(existingXmpString):generateFreshXmp();
+  const xmpBytes=new TextEncoder().encode(finalXmpString);
+  const segmentLength=2+xmpHeaderBytes.length+xmpBytes.length;
+
+  const app1Segment=new Uint8Array(2+2+xmpHeaderBytes.length+xmpBytes.length);
+  app1Segment[0]=0xFF;app1Segment[1]=0xE1;
+  app1Segment[2]=(segmentLength>>8)&0xFF;app1Segment[3]=segmentLength&0xFF;
+  app1Segment.set(xmpHeaderBytes,4);
+  app1Segment.set(xmpBytes,4+xmpHeaderBytes.length);
+
+  let totalSize=2+app1Segment.length;
+  for(const seg of segments)totalSize+=seg.data.length;
+
+  const newJpeg=new Uint8Array(totalSize);
+  newJpeg[0]=0xFF;newJpeg[1]=0xD8;
+  let pointer=2;
+  newJpeg.set(app1Segment,pointer);
+  pointer+=app1Segment.length;
+  for(const seg of segments){
+    newJpeg.set(seg.data,pointer);
+    pointer+=seg.data.length;
+  }
+  return newJpeg;
+}
+
+const crcTable=new Uint32Array(256);
+for(let i=0;i<256;i++){
+  let c=i;
+  for(let j=0;j<8;j++)c=((c&1)?(0xEDB88320^(c>>>1)):(c>>>1));
+  crcTable[i]=c;
+}
+function calculateCrc32(data){
+  let crc=0xFFFFFFFF;
+  for(let i=0;i<data.length;i++)crc=(crc>>>8)^crcTable[(crc^data[i])&0xFF];
+  return (crc^0xFFFFFFFF)>>>0;
+}
+
+function safelyMergeXmpIntoPng(arrayBuffer){
+  const originalBytes=new Uint8Array(arrayBuffer);
+  const pngSignature=[0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A];
+  for(let i=0;i<8;i++){
+    if(originalBytes[i]!==pngSignature[i])throw new Error("Invalid PNG");
+  }
+
+  let offset=8;
+  const chunks=[];
+  let existingXmpString=null;
+  const xmpKeyword=new TextEncoder().encode("XML:com.adobe.xmp\0\0\0\0\0");
+
+  while(offset<originalBytes.length){
+    const length=(originalBytes[offset]<<24)|(originalBytes[offset+1]<<16)|(originalBytes[offset+2]<<8)|originalBytes[offset+3];
+    const typeBytes=originalBytes.subarray(offset+4,offset+8);
+    const type=new TextDecoder().decode(typeBytes);
+    const chunkDataStart=offset+8;
+    const chunkData=originalBytes.subarray(chunkDataStart,chunkDataStart+length);
+    const chunkTotalLength=length+12;
+    const rawChunk=originalBytes.subarray(offset,offset+chunkTotalLength);
+
+    let isXmpChunk=false;
+    if(type==='iTXt'&&length>=xmpKeyword.length){
+      isXmpChunk=true;
+      for(let i=0;i<xmpKeyword.length;i++){
+        if(chunkData[i]!==xmpKeyword[i]){isXmpChunk=false;break;}
+      }
+    }
+
+    if(isXmpChunk&&!existingXmpString){
+      existingXmpString=new TextDecoder().decode(chunkData.subarray(xmpKeyword.length));
+    }else{
+      chunks.push({type,raw:rawChunk});
+    }
+
+    offset+=chunkTotalLength;
+  }
+
+  const finalXmpString=existingXmpString?safelyInjectXml(existingXmpString):generateFreshXmp();
+  const xmpXmlBytes=new TextEncoder().encode(finalXmpString);
+  const newChunkDataLength=xmpKeyword.length+xmpXmlBytes.length;
+
+  const typeAndData=new Uint8Array(4+newChunkDataLength);
+  typeAndData.set(new TextEncoder().encode("iTXt"),0);
+  typeAndData.set(xmpKeyword,4);
+  typeAndData.set(xmpXmlBytes,4+xmpKeyword.length);
+
+  const crcValue=calculateCrc32(typeAndData);
+
+  const newChunk=new Uint8Array(12+newChunkDataLength);
+  newChunk[0]=(newChunkDataLength>>>24)&0xFF;
+  newChunk[1]=(newChunkDataLength>>>16)&0xFF;
+  newChunk[2]=(newChunkDataLength>>>8)&0xFF;
+  newChunk[3]=newChunkDataLength&0xFF;
+  newChunk.set(typeAndData,4);
+  newChunk[4+typeAndData.length]=(crcValue>>>24)&0xFF;
+  newChunk[5+typeAndData.length]=(crcValue>>>16)&0xFF;
+  newChunk[6+typeAndData.length]=(crcValue>>>8)&0xFF;
+  newChunk[7+typeAndData.length]=crcValue&0xFF;
+
+  let totalLength=8+newChunk.length;
+  for(const chunk of chunks)totalLength+=chunk.raw.length;
+
+  const newPng=new Uint8Array(totalLength);
+  newPng.set(originalBytes.subarray(0,8),0);
+  let ptr=8;
+
+  for(const chunk of chunks){
+    newPng.set(chunk.raw,ptr);
+    ptr+=chunk.raw.length;
+
+    if(chunk.type==='IHDR'){
+      newPng.set(newChunk,ptr);
+      ptr+=newChunk.length;
+    }
+  }
+  return newPng;
+}
+
+function addTaggerList(name){
+  const li=document.createElement('li');
+  li.className='tg-item';
+  li.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span></span>';
+  li.querySelector('span').textContent=name;
+  list.appendChild(li);
+}
+})();
+</script>
+
+<!-- ============================================================
+     METADATA READER
+     ============================================================ -->
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+
+const dropZone=$('md-drop');
+const fileInput=$('md-file');
+const listEl=$('md-list');
+const countEl=$('md-count');
+const clearBtn=$('md-clear');
+const thumbEl=$('md-thumb');
+const nameEl=$('md-name');
+const infoEl=$('md-info');
+const tableEl=$('md-table');
+const tbody=$('md-tbody');
+const noDataEl=$('md-nodata');
+const loadingEl=$('md-loading');
+
+let files=[];
+let activeId=null;
+
+const PLACEHOLDER_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>';
+
+dropZone.addEventListener('dragover',e=>{e.preventDefault();dropZone.classList.add('over');});
+dropZone.addEventListener('dragleave',()=>dropZone.classList.remove('over'));
+dropZone.addEventListener('drop',e=>{
+  e.preventDefault();
+  dropZone.classList.remove('over');
+  handleFiles(e.dataTransfer.files);
+});
+dropZone.addEventListener('click',()=>fileInput.click());
+dropZone.addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput.click();}
+});
+fileInput.addEventListener('change',e=>{ handleFiles(e.target.files); fileInput.value=''; });
+
+clearBtn.addEventListener('click',()=>{
+  files.forEach(f=>URL.revokeObjectURL(f.objectUrl));
+  files=[];
+  activeId=null;
+  updateList();
+  resetUI();
+});
+
+async function handleFiles(fileList){
+  if(!fileList||!fileList.length)return;
+
+  const incoming=Array.from(fileList).filter(f=>f.type.startsWith('image/'));
+  if(!incoming.length){ alert('Please upload valid image files.'); return; }
+
+  for(const file of incoming){
+    const id='vfile_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
+    const objectUrl=URL.createObjectURL(file);
+    files.push({id,file,objectUrl,metadata:null,metadataError:null,parsed:false});
+    if(files.length===1&&!activeId)selectFile(id);
+  }
+  updateList();
+}
+
+function formatBytes(bytes,decimals=2){
+  if(!+bytes)return '0 Bytes';
+  const k=1024,dm=decimals<0?0:decimals;
+  const sizes=['Bytes','KB','MB','GB'];
+  const i=Math.floor(Math.log(bytes)/Math.log(k));
+  return `${parseFloat((bytes/Math.pow(k,i)).toFixed(dm))} ${sizes[i]}`;
+}
+
+function updateList(){
+  countEl.textContent=files.length;
+  clearBtn.hidden=files.length===0;
+  listEl.textContent='';
+
+  if(!files.length){
+    const p=document.createElement('li');
+    p.className='empty';
+    p.style.margin='8px';
+    p.textContent='No files uploaded yet.';
+    listEl.append(p);
+    return;
+  }
+
+  files.forEach(item=>{
+    const li=document.createElement('li');
+    li.className='md-item';
+    li.setAttribute('aria-current',String(item.id===activeId));
+    li.tabIndex=0;
+    li.innerHTML=
+      '<div class="thumb"><img alt=""></div>'+
+      '<div class="nm"><p></p><p></p></div>';
+    li.querySelector('img').src=item.objectUrl;
+    li.querySelector('.nm p:first-child').textContent=item.file.name;
+    li.querySelector('.nm p:last-child').textContent=
+      `${formatBytes(item.file.size)} · ${(item.file.type.split('/')[1]||'image').toUpperCase()}`;
+    li.addEventListener('click',()=>selectFile(item.id));
+    li.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();selectFile(item.id);}
+    });
+    listEl.append(li);
+  });
+}
+
+async function selectFile(id){
+  if(activeId===id)return;
+  activeId=id;
+  updateList();
+
+  const item=files.find(f=>f.id===id);
+  if(!item)return;
+
+  thumbEl.innerHTML=`<img src="${item.objectUrl}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:9px">`;
+  nameEl.textContent=item.file.name;
+  infoEl.textContent=`${formatBytes(item.file.size)} · ${item.file.type||'Unknown type'}`;
+
+  tableEl.hidden=true;
+  noDataEl.hidden=true;
+
+  if(!item.parsed){
+    loadingEl.hidden=false;
+    try{
+      if(!window.ExifReader)throw new Error('The metadata library did not load.');
+      const tags=await ExifReader.load(item.file);
+      if(tags['Thumbnail'])delete tags['Thumbnail'];
+      if(tags['MakerNote'])delete tags['MakerNote'];
+      if(tags['UserComment']&&Array.isArray(tags['UserComment'].value)&&tags['UserComment'].value.length>500){
+        tags['UserComment'].description='[Binary/Long Data Truncated]';
+      }
+      item.metadata=tags;
+    }catch(error){
+      item.metadataError=error.message||'Unknown error';
+    }finally{
+      item.parsed=true;
+      loadingEl.hidden=true;
+    }
+  }
+  renderTable(item);
+}
+
+function escapeHtml(unsafe){
+  if(typeof unsafe!=='string')return unsafe;
+  return unsafe
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#039;');
+}
+
+function renderTable(item){
+  tbody.textContent='';
+
+  if(item.metadataError||!item.metadata||!Object.keys(item.metadata).length){
+    tableEl.hidden=true;
+    noDataEl.hidden=false;
+    noDataEl.innerHTML=item.metadataError
+      ? `<p style="color:var(--bad);font-weight:600">Error reading metadata</p><p style="font-size:12px;margin-top:6px">${escapeHtml(item.metadataError)}</p>`
+      : `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v4h1"/></svg>
+         <p>No metadata found</p>
+         <p style="font-size:12px;margin-top:4px">This image has no EXIF/XMP data, or it was stripped.</p>`;
+    return;
+  }
+
+  let rows=0;
+  Object.keys(item.metadata).sort().forEach(key=>{
+    const tagObj=item.metadata[key];
+    let value=tagObj.description;
+
+    if(value===undefined||value===null||value===''){
+      if(typeof tagObj.value==='string'||typeof tagObj.value==='number'){
+        value=tagObj.value;
+      }else if(Array.isArray(tagObj.value)){
+        value=tagObj.value.join(', ');
+        if(value.length>200)value='[Binary or Array Data]';
+      }else if(tagObj.value!==undefined){
+        value=String(tagObj.value);
+      }
+    }
+
+    if(value===undefined||value==='[Binary or Array Data]'||value==='')return;
+
+    rows++;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${escapeHtml(key)}</td><td>${escapeHtml(String(value))}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  if(rows){
+    noDataEl.hidden=true;
+    tableEl.hidden=false;
+  }else{
+    tableEl.hidden=true;
+    noDataEl.hidden=false;
+  }
+}
+
+function resetUI(){
+  thumbEl.innerHTML=PLACEHOLDER_ICON;
+  nameEl.textContent='Select an image';
+  infoEl.textContent='Size / type will appear here';
+  tableEl.hidden=true;
+  noDataEl.hidden=false;
+  noDataEl.innerHTML=
+    `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v4h1"/></svg>
+     <p>No metadata to display</p>
+     <p style="font-size:12px;margin-top:4px">Select an image from the list or upload a file containing EXIF/XMP tags.</p>`;
+}
+
+updateList();
 })();
 </script>
 </body>
