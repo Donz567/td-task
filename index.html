@@ -653,7 +653,7 @@ html[data-palette][data-bs-theme="light"] .sb-collapsed .sidebar:not(:hover) .na
         </div>
         <div class="col-lg-4">
           <div class="panel h-100">
-            <div class="panel-head"><div><h6 class="panel-title">Today</h6><div class="panel-sub">Your activity right now</div></div></div>
+            <div class="panel-head"><div><h6 class="panel-title">Today</h6><div class="panel-sub">Your activity this shift</div></div></div>
             <div class="panel-body pt-2" id="todayPanel"></div>
           </div>
         </div>
@@ -1217,6 +1217,9 @@ const TABS_TO_FETCH = ["Sheet1", "Sheet2"];
 // Daily Logs Real-Time Google Sheet Sync Endpoint
 const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx81aIBRLTm5zIKj4qv_lwrue5TOLAzAm1ft6pVWZCB2gLGrjtZbL1NKyXKvL9IwEsI/exec";
 
+// Shift is 8:00 PM – 5:00 AM. The "log day" rolls over at 5:00 AM (NOT at midnight).
+const SHIFT_RESET_HOUR = 5;
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const currentAgent = () => localStorage.getItem("exclusiveTM_agent");
@@ -1275,6 +1278,14 @@ const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(
 
 function localDateStr(d = new Date()) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Shift-aware "today": from 12:00 AM to 4:59 AM it still counts as the PREVIOUS calendar day,
+// so a shift of 8 PM – 5 AM stays on one log day and only resets at 5:00 AM.
+function logDayStr(d = new Date()) {
+    const x = new Date(d.getTime());
+    if (x.getHours() < SHIFT_RESET_HOUR) x.setDate(x.getDate() - 1);
+    return localDateStr(x);
 }
 
 function parseSheetDate(value) {
@@ -1482,7 +1493,7 @@ const AMZ_BRANDS = ["Bumbleride", "SafetyShirtz", "Superga"];
 const AMZ_TASK = "Amazon Notif";
 
 function checkAmzNotifState() {
-    const dateStr = localDateStr();
+    const dateStr = logDayStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
     const allExist = AMZ_BRANDS.every(brand => logs.some(l => l.date === dateStr && l.task === AMZ_TASK && l.brand === brand));
     const btn = $("amzNotifToggleBtn");
@@ -1493,7 +1504,7 @@ function checkAmzNotifState() {
 
 function toggleAmazonNotifs() {
     const isCurrentlyOn = $("amzNotifToggleBtn").dataset.state === "on";
-    const dateStr = localDateStr();
+    const dateStr = logDayStr();
     let logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
 
     if (!isCurrentlyOn) {
@@ -1537,7 +1548,7 @@ function pushReminder(html, urgent) {
 function notifyDailyOngoingTasks() {
     const ongoing = getOngoingTasks();
     if (ongoing.length === 0) return;
-    const today = new Date().toDateString();
+    const today = logDayStr();
     if (localStorage.getItem("exclusiveTM_lastOngoingNotify") === today) return;
 
     const listHtml = ongoing.map(t => {
@@ -1554,7 +1565,7 @@ function notifyDailyOngoingTasks() {
 function notifyUrgentUnworkedTasks() {
     const me = currentAgent();
     if (!me) return;
-    const todayStr = localDateStr();
+    const todayStr = logDayStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
 
     const urgentUnworked = tasks.filter(t => {
@@ -1777,7 +1788,7 @@ function renderDashboard() {
             scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: grid }, ticks: { precision: 0 } } } }
     });
 
-    const todayStr = localDateStr();
+    const todayStr = logDayStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
     const isLogged = t => logs.some(l => l.date === todayStr && l.task === t["Task Name"] && l.folder === (t["Folder Name"] || "").toLowerCase());
     attentionTasks = all.filter(t => !['done', 'cancelled'].includes(statusGroup(t["Status"])) && ['urgent', 'high'].includes(priorityInfo(t["Priority"]).key))
@@ -1799,7 +1810,7 @@ function renderDashboard() {
     const urgentOpen = all.filter(t => !['done', 'cancelled'].includes(statusGroup(t["Status"])) && priorityInfo(t["Priority"]).key === 'urgent').length;
     const ongoingNow = all.filter(t => statusGroup(t["Status"]) === 'active').length;
     $("todayPanel").innerHTML = `
-        <div class="today-stat"><span class="text-muted">Tasks logged today</span><b>${loggedToday}</b></div>
+        <div class="today-stat"><span class="text-muted">Tasks logged this shift</span><b>${loggedToday}</b></div>
         <div class="today-stat"><span class="text-muted">Open urgent tasks</span><b class="${urgentOpen ? 'text-danger' : ''}">${urgentOpen}</b></div>
         <div class="today-stat"><span class="text-muted">Currently in progress</span><b>${ongoingNow}</b></div>
         <div class="today-stat"><span class="text-muted">Amazon notifs</span><span class="pill ${$("amzNotifToggleBtn").dataset.state === 'on' ? 'tone-success' : 'tone-neutral'} dot">${$("amzNotifToggleBtn").dataset.state === 'on' ? 'Logged' : 'Not logged'}</span></div>`;
@@ -1878,7 +1889,7 @@ function renderTasks(taskArray) {
     const totalPages = Math.ceil(taskArray.length / tasksPerPage);
     if (currentPage > totalPages) currentPage = totalPages;
     const start = (currentPage - 1) * tasksPerPage;
-    const todayStr = localDateStr();
+    const todayStr = logDayStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
 
     taskArray.slice(start, start + tasksPerPage).forEach(t => {
@@ -2104,9 +2115,10 @@ function showDetail(task) {
 }
 
 /* ============ LOGGING ============ */
+// Display date for the log sheet. Uses the same 5:00 AM cutoff as logDayStr().
 function getShiftDate() {
     const now = new Date();
-    if (now.getHours() < 5) now.setDate(now.getDate() - 1);
+    if (now.getHours() < SHIFT_RESET_HOUR) now.setDate(now.getDate() - 1);
     return `${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}/${now.getFullYear()}`;
 }
 function updateLogNote(index, value) {
@@ -2120,7 +2132,7 @@ function toggleLog(toggleEl) {
     const taskTitle = $("detailTitle")?.textContent?.trim() || "Unknown Task";
     const folderName = $("detailFolder")?.textContent?.trim() || "Unknown Folder";
     const task = tasks.find(t => t["Task Name"] === taskTitle && (t["Folder Name"] || "").toLowerCase() === folderName.toLowerCase());
-    const dateStr = localDateStr();
+    const dateStr = logDayStr();
     let logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
 
     if (toggleEl.checked) {
@@ -2157,22 +2169,44 @@ function checkLogToggle() {
     if (!toggle) return;
     const taskTitle = $("detailTitle")?.textContent?.trim() || "";
     const folderName = $("detailFolder")?.textContent?.trim() || "";
-    const dateStr = localDateStr();
+    const dateStr = logDayStr();
     const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
     toggle.checked = logs.some(l => l.date === dateStr && l.task === taskTitle && l.folder === folderName);
     $("workingLabel").classList.toggle("on", toggle.checked);
 }
 
-(function cleanOldLogs() {
-    const logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
-    if (logs.length === 0) return;
+// Removes ONLY logs from a previous shift day. Logs from the current shift
+// (8 PM → 5 AM, including after midnight) are kept, even after a page refresh.
+function cleanOldLogs() {
+    let logs;
+    try { logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]"); } catch (e) { logs = []; }
+    if (!Array.isArray(logs) || logs.length === 0) return false;
 
-    const todayStr = localDateStr();
-    if (logs[0].date !== todayStr) {
-        localStorage.removeItem("exclusiveTM_taskLogs");
-        console.log("A new day has started. Local logs cleared.");
-    }
-})();
+    const today = logDayStr();
+    const kept = logs.filter(l => l && l.date && l.date >= today); // YYYY-MM-DD compares correctly as text
+    if (kept.length === logs.length) return false;
+
+    if (kept.length) localStorage.setItem("exclusiveTM_taskLogs", JSON.stringify(kept));
+    else localStorage.removeItem("exclusiveTM_taskLogs");
+    console.log("New shift day started (5:00 AM). Old logs cleared.");
+    return true;
+}
+cleanOldLogs();
+
+// Auto-reset at 5:00 AM even if the page stays open (no refresh needed)
+let activeLogDay = logDayStr();
+setInterval(() => {
+    const nowDay = logDayStr();
+    if (nowDay === activeLogDay) return;
+    activeLogDay = nowDay;
+    cleanOldLogs();
+    if (!currentAgent()) return;
+    checkLogToggle();
+    checkAmzNotifState();
+    filterTasks();
+    if (currentView === 'dashboard') renderDashboard();
+    showBanner("New shift day started — logs reset.", "info");
+}, 60000);
 
 function syncLogsWithLiveTasks() {
     let logs = JSON.parse(localStorage.getItem("exclusiveTM_taskLogs") || "[]");
@@ -2480,10 +2514,7 @@ async function ds_startBulkDownload() {
     btn.innerHTML = `<i class="bi bi-cloud-download me-1"></i> Initialize Batch Download`;
 }
 </script>
-<!-- ============ WEEKLY TASK REPORT (by Start Date) ============
-     Paste this whole block just ABOVE the closing </body> tag,
-     AFTER your existing main <script>.
-================================================================ -->
+<!-- ============ WEEKLY TASK REPORT (by Start Date) ============ -->
 <script>
 (function () {
     const SBS_RE = /\bsbs\b/i;
